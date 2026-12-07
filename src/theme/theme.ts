@@ -1,8 +1,9 @@
 import { MD3LightTheme as DefaultTheme } from 'react-native-paper';
 
 export const primaryColor = '#901c60';
-export const accentColor = '#2e7d32'; // Vibrant Green for verified/progress
-export const screenBackground = '#fef7fa'; // Soft warm background
+export const primaryLight = '#fdf2f7';
+export const accentColor = '#2e7d32'; // Verified / Active / Chat Green
+export const screenBackground = '#f4f4f6'; // Neutral app-wide canvas
 
 export const theme = {
   ...DefaultTheme,
@@ -10,24 +11,24 @@ export const theme = {
     ...DefaultTheme.colors,
     primary: primaryColor,
     onPrimary: '#ffffff',
-    primaryContainer: '#ffd8e4',
-    onPrimaryContainer: '#3b0021',
+    primaryContainer: primaryLight,
+    onPrimaryContainer: '#4a0b31',
     secondary: '#7e5264',
     onSecondary: '#ffffff',
-    secondaryContainer: '#ffd8e7',
+    secondaryContainer: '#f6e7ee',
     onSecondaryContainer: '#311020',
     tertiary: accentColor,
     onTertiary: '#ffffff',
-    tertiaryContainer: '#c8e6c9',
+    tertiaryContainer: '#e8f5e9',
     onTertiaryContainer: '#002107',
-    background: '#fef7fa',
-    onBackground: '#201a1c',
+    background: screenBackground,
+    onBackground: '#1f1f24',
     surface: '#ffffff',
-    onSurface: '#201a1c',
-    surfaceVariant: '#f2dee3',
-    onSurfaceVariant: '#514347',
-    outline: '#837377',
-    outlineVariant: '#d5c2c6',
+    onSurface: '#1f1f24',
+    surfaceVariant: '#f0f0f4',
+    onSurfaceVariant: '#666670',
+    outline: '#8a8a93',
+    outlineVariant: '#e6e6eb',
     error: '#ba1a1a',
     onError: '#ffffff',
   },

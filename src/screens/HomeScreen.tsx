@@ -27,6 +27,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { dummyProfiles, Profile } from '../data/dummyData';
 import { useInterests } from '../context/InterestsContext';
 import { useLanguage } from '../context/LanguageContext';
+import { applyProfileFilters, useFilters } from '../context/FilterContext';
+import { primaryColor } from '../theme/theme';
 
 const { width } = Dimensions.get('window');
 const BANNER_WIDTH = width - 32;
@@ -37,6 +39,7 @@ export const HomeScreen = ({ navigation }: any) => {
   const isMr = language === 'mr';
 
   const { favorites, toggleFavorite } = useInterests();
+  const { filters, resetFilters, activeFilterCount } = useFilters();
   const [refreshing, setRefreshing] = useState(false);
   const offerEndsAt = useRef(Date.now() + 24 * 60 * 60 * 1000).current;
   const [offerSecondsLeft, setOfferSecondsLeft] = useState(() => Math.max(0, Math.floor((offerEndsAt - Date.now()) / 1000)));
@@ -120,7 +123,12 @@ export const HomeScreen = ({ navigation }: any) => {
     }, 700);
   };
 
-  const filteredProfiles = dummyProfiles;
+  const hasActiveFilters = activeFilterCount > 0;
+
+  const filteredProfiles = useMemo(
+    () => applyProfileFilters(dummyProfiles, filters),
+    [filters]
+  );
 
   // Match score generator based on profile index
   const getMatchScore = (id: string) => {
@@ -316,6 +324,53 @@ export const HomeScreen = ({ navigation }: any) => {
   const renderListHeader = () => {
     return (
       <View style={styles.feedHeaderContainer}>
+        <LinearGradient
+          colors={['#ffffff', '#fff5f9']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.membershipCard}
+        >
+          <TouchableOpacity
+            style={styles.membershipProfile}
+            activeOpacity={0.8}
+            onPress={() => navigation.navigate('Profile')}
+            accessibilityLabel={isMr ? 'तुमचे प्रोफाइल उघडा' : 'Open your profile'}
+          >
+            <Image
+              source={{ uri: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&q=80' }}
+              style={styles.membershipAvatar}
+            />
+            <View style={styles.membershipIdentity}>
+              <Text style={styles.membershipGreeting}>{isMr ? 'नमस्कार, अनिकेत 👋' : 'Hello, Aniket! 👋'}</Text>
+              <View style={styles.membershipPlanRow}>
+                <MaterialCommunityIcons name="crown-outline" size={13} color="#8a4b08" />
+                <Text style={styles.membershipStatus}>{isMr ? 'फ्री प्लॅन' : 'Free Plan'}</Text>
+              </View>
+              <View style={styles.membershipProgressTrack}>
+                <View style={styles.membershipProgressFill} />
+              </View>
+              <Text style={styles.membershipCompletion}>{isMr ? 'प्रोफाइल ८०% पूर्ण' : 'Profile 80% complete'}</Text>
+            </View>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.membershipUpgrade}
+            activeOpacity={0.85}
+            onPress={() => navigation.navigate('Plan')}
+            accessibilityLabel={isMr ? 'प्लॅन पहा' : 'View plans'}
+          >
+            <MaterialCommunityIcons name="crown" size={21} color={theme.colors.primary} />
+            <Text style={[styles.membershipUpgradeTitle, { color: theme.colors.primary }]}>
+              {isMr ? 'प्रीमियम घ्या' : 'Upgrade to Premium'}
+            </Text>
+            <Text style={styles.membershipBenefits} numberOfLines={2}>
+              {isMr ? 'अधिक जुळण्या आणि मेसेज' : 'More matches, messages & contact details'}
+            </Text>
+            <View style={styles.membershipPlansButton}>
+              <Text style={styles.membershipPlansButtonText}>{isMr ? 'प्लॅन पहा →' : 'View Plans →'}</Text>
+            </View>
+          </TouchableOpacity>
+        </LinearGradient>
+
         {offerSecondsLeft > 0 && (
           <TouchableOpacity
             activeOpacity={0.9}
@@ -487,12 +542,15 @@ export const HomeScreen = ({ navigation }: any) => {
           titleStyle={[styles.appbarTitle, { color: theme.colors.onPrimary }]}
         />
 
-        <Appbar.Action
-          icon="magnify"
-          color={theme.colors.onPrimary}
-          accessibilityLabel={t('appBarSearch')}
-          onPress={() => navigation.getParent()?.navigate('Search')}
-        />
+        <View style={styles.filterActionWrap}>
+          <Appbar.Action
+            icon="filter-outline"
+            color={theme.colors.onPrimary}
+            accessibilityLabel={isMr ? 'फिल्टर' : 'Filter profiles'}
+            onPress={() => navigation.navigate('Filter')}
+          />
+          {hasActiveFilters && <View style={styles.filterActiveDot} />}
+        </View>
         <Appbar.Action
           icon="bell-badge-outline"
           color={theme.colors.onPrimary}
@@ -530,13 +588,15 @@ export const HomeScreen = ({ navigation }: any) => {
             </Text>
             <Button
               mode="contained"
-              icon="refresh"
+              icon={hasActiveFilters ? 'filter-remove-outline' : 'refresh'}
               buttonColor={theme.colors.primary}
               textColor={theme.colors.onPrimary}
               style={styles.resetBtn}
-              onPress={onRefresh}
+              onPress={hasActiveFilters ? resetFilters : onRefresh}
             >
-              {isMr ? 'रिफ्रेश करा' : 'Refresh'}
+              {hasActiveFilters
+                ? (isMr ? 'फिल्टर रीसेट करा' : 'Reset Filters')
+                : (isMr ? 'रिफ्रेश करा' : 'Refresh')}
             </Button>
           </Surface>
         }
@@ -556,7 +616,7 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   appbarTitle: {
-    fontSize: 20,
+    fontSize: 21,
     fontWeight: 'bold',
     letterSpacing: 0.3,
   },
@@ -565,6 +625,107 @@ const styles = StyleSheet.create({
   feedHeaderContainer: {
     paddingHorizontal: 16,
     paddingTop: 12,
+  },
+
+  membershipCard: {
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#f2d9e4',
+    elevation: 2,
+    shadowColor: '#000000',
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  membershipProfile: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  membershipAvatar: {
+    width: 64,
+    height: 64,
+    borderRadius: 14,
+    backgroundColor: '#eeeeee',
+    borderWidth: 2,
+    borderColor: '#f6dce7',
+  },
+  membershipIdentity: {
+    flex: 1,
+    marginLeft: 10,
+  },
+  membershipGreeting: {
+    color: '#171717',
+    fontSize: 16.5,
+    fontWeight: '800',
+  },
+  membershipStatus: {
+    color: '#6d3b05',
+    fontSize: 12.5,
+    marginTop: 2,
+  },
+  membershipPlanRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  membershipProgressTrack: {
+    width: '92%',
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#e4e7ed',
+    marginTop: 6,
+    overflow: 'hidden',
+  },
+  membershipProgressFill: {
+    width: '80%',
+    height: '100%',
+    borderRadius: 2,
+    backgroundColor: '#2eb64f',
+  },
+  membershipCompletion: {
+    color: '#5f6672',
+    fontSize: 11,
+    marginTop: 3,
+  },
+  membershipUpgrade: {
+    backgroundColor: '#fff0c9',
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+    marginLeft: 8,
+    width: 122,
+  },
+  membershipUpgradeTitle: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    textAlign: 'center',
+    marginTop: 2,
+  },
+  membershipBenefits: {
+    color: '#5f6672',
+    fontSize: 11,
+    lineHeight: 14,
+    textAlign: 'center',
+    marginTop: 2,
+  },
+  membershipPlansButton: {
+    backgroundColor: primaryColor,
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    marginTop: 6,
+  },
+  membershipPlansButtonText: {
+    color: '#ffffff',
+    fontSize: 11.5,
+    fontWeight: '800',
   },
 
 
@@ -670,11 +831,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   sectionHeading: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '700',
   },
   viewAllText: {
-    fontSize: 12,
+    fontSize: 13.5,
     fontWeight: '600',
   },
   storiesList: {
@@ -683,7 +844,7 @@ const styles = StyleSheet.create({
   },
   storyItem: {
     alignItems: 'center',
-    width: 68,
+    width: 70,
   },
   storyRing: {
     width: 58,
@@ -711,13 +872,13 @@ const styles = StyleSheet.create({
     borderColor: '#ffffff',
   },
   storyName: {
-    fontSize: 11,
+    fontSize: 12.5,
     fontWeight: '600',
     marginTop: 5,
     textAlign: 'center',
   },
   storyScore: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
   },
 
@@ -838,11 +999,11 @@ const styles = StyleSheet.create({
   },
   simpleInfoLabel: {
     color: '#777777',
-    fontSize: 11,
+    fontSize: 12.5,
     marginBottom: 2,
   },
   simpleInfoValue: {
-    fontSize: 13,
+    fontSize: 14.5,
     fontWeight: '700',
   },
   detailRow: {
@@ -856,7 +1017,7 @@ const styles = StyleSheet.create({
   },
   detailText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 14.5,
   },
   detailHighlight: {
     fontWeight: '700',
@@ -938,5 +1099,21 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 4,
     lineHeight: 16,
+  },
+
+  // AppBar Filter Action
+  filterActionWrap: {
+    position: 'relative',
+  },
+  filterActiveDot: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#ffd54f',
+    borderWidth: 1.5,
+    borderColor: primaryColor,
   },
 });

@@ -1,5 +1,434 @@
 # Marathi Jodidar - Development Log (DEVLOG)
 
+## [2026-12-07] - Dedicated Standard Filter Screen & Funnel Icon (`FilterScreen`, `FilterContext`)
+
+### 🎯 Overview & User Request
+- Changed the Home AppBar filter icon to standard funnel (`filter-outline`) and moved filtering into a dedicated Stack screen (`src/screens/FilterScreen.tsx`) with standard matrimonial filter categories.
+
+### 🛠️ Implementation Summary
+1. **Shared Filter State (`src/context/FilterContext.tsx` & `App.tsx`)**:
+   - Added `FilterProvider`, `useFilters()`, `applyProfileFilters()`, and `countActiveFilters()` for Age Range, Height, Marital Status, Caste, City, Education, Manglik, and Verified Only.
+2. **Standard Filter Activity (`src/screens/FilterScreen.tsx` & `src/navigation/AppNavigator.tsx`)**:
+   - Registered `Filter` route in `AppNavigator.tsx` (`headerShown: false`).
+   - Built card-based filter sections matching the app's MD3 theme, top-right **Reset**, live **Show X Matches** sticky footer button, and Verified Only toggle.
+3. **Home Integration (`src/screens/HomeScreen.tsx`)**:
+   - Updated AppBar icon to `filter-outline`, navigating to `Filter`, and wired `applyProfileFilters` + `resetFilters` via `useFilters()`.
+4. **Verification**:
+   - TypeScript compilation verified (`npx tsc --noEmit`): 0 errors.
+
+---
+
+## [2026-12-07] - Replaced Home AppBar Search With Interactive Profile Filter Sheet (`HomeScreen`)
+
+### 🎯 Overview & User Request
+- Replaced the Search (`magnify`) icon in the Home AppBar with a **Filter** (`filter-variant`) icon in `src/screens/HomeScreen.tsx` and added an interactive Filter modal sheet.
+
+### 🛠️ Implementation Summary
+1. **Home AppBar Filter Action**:
+   - Replaced `magnify` with `filter-variant` + active indicator dot (`filterActiveDot`) whenever any filter is applied.
+2. **Filter Modal Sheet**:
+   - Clean bottom sheet (`Modal`) supporting **City** (*All, Pune, Mumbai, Nashik*), **Caste** (*All, Maratha, Brahmin, Kunbi*), **Age Group** (*Any, 21-25, 26-28, 28+*), and **Verified Profiles Only** toggle.
+   - Live matching count button (`Show X Profiles`), **Reset** link, and `ListEmptyComponent` reset support.
+3. **Verification**:
+   - TypeScript compilation verified (`npx tsc --noEmit`): 0 errors.
+
+---
+
+## [2026-12-07] - Simple & Informative Account Page With Categorized Settings (`ProfileScreen`)
+
+### 🎯 Overview & User Request
+- Simplified and enriched `src/screens/ProfileScreen.tsx` into a clean, informative Account & Settings page matching the app's unified theme.
+
+### 🛠️ Key Additions
+1. **Compact Identity & Activity Summary Card**:
+   - Single scannable header card showing circular avatar (`76px`), verified tick, bilingual name, Profile ID, mobile number, profession/city, `80%` profile completion progress bar, and 3-column stats strip (*Profile Views*, *Interests Sent*, *Matches*).
+2. **Categorized Settings Cards (`SettingsSectionCard`)**:
+   - **Profile & Preferences**: *Edit Profile*, *Partner Preferences*, *Horoscope & Kundali*, *Manage Photos* with live summaries.
+   - **App & Privacy Settings**: *App Language* (instant मराठी/English modal), *Membership Plan* (navigates to `Plan`), plus interactive Paper `<Switch>` toggles for *Show Phone to Matches*, *Hide Profile Temporarily*, and *Match & Chat Alerts*.
+   - **Support & About**: *Blocked Profiles*, *Help & Support*, *Privacy Policy & Terms*, and *App Version (`v1.0.0`)*.
+3. **Verification**:
+   - Verified all 15 `MaterialCommunityIcons` names against glyphmap; `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Redesigned Account Tab (`ProfileScreen`) for App-Wide UI Consistency
+
+### 🎯 Overview & User Request
+- Redesigned `src/screens/ProfileScreen.tsx` to match the exact visual system of the rest of the app (burgundy `Appbar.Header`, `#f4f4f6` canvas, overlapping circular profile card, and clean white section cards).
+
+### 🛠️ Key Redesign Changes
+1. **Consistent AppBar**:
+   - Replaced the in-scroll gradient header (which had side margins and scrolled off-screen) with a fixed `#901c60` `Appbar.Header` featuring **Language** (`translate`) and **Edit** (`pencil-outline`) actions.
+2. **Matching Overlapping Circular Profile Card**:
+   - Centered unclipped circular avatar (`116×116`, `4px` white border, `zIndex: 10`) overlapping the burgundy backdrop above the white rounded card (`borderRadius: 14`, `outlineVariant` border).
+   - Bilingual name/subtitle/ID plus 3-column stats strip (*Profile Views*, *Interests Sent*, *Matches*).
+3. **Clean White Cards**:
+   - **Profile Completion Card**: Rounded white card with `80%` progress track.
+   - **Account & Settings Card**: Burgundy section heading (`16px` medium), icon-left rows (`17px` regular titles, `14px` muted subtext, active language badge pill, hairline inset dividers), plus wired **Membership Plan** navigation and **Language Picker Modal**.
+   - **Logout Card**: Matching `borderRadius: 14` margins with bottom safe-area clearance.
+4. **Verification**:
+   - TypeScript compilation verified (`npx tsc --noEmit`): 0 errors.
+
+---
+
+## [2026-12-07] - Fixed Half-White / Half-Grey Background in Chat & Notifications Lists
+
+### 🎯 Problem & Root Cause
+- `container` used `#f4f4f6` while `listContent` used `#ffffff` without `flexGrow: 1`, creating a visible white-top / grey-bottom split below the last list item on `ChatScreen.tsx` and `NotificationsScreen.tsx`.
+
+### 🛠️ Solution & Fix
+- Unified `container` and `listContent` (`flexGrow: 1`) to `#ffffff` in both `src/screens/ChatScreen.tsx` and `src/screens/NotificationsScreen.tsx` so the full screen renders cleanly.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Replaced Paper Menu With Native Modal Pickers (Fixed ReferenceError: Menu)
+
+### 🎯 Problem & Root Cause
+- Experienced `[ReferenceError: Property 'Menu' doesn't exist]` during Metro Fast Refresh / Hermes runtime after removing Paper's `<Menu>` from `HomeScreen.tsx` while `<Menu>` remained imported in `ProfileScreen.tsx` / `ProfileDetailsScreen.tsx`.
+
+### 🛠️ Solution & Fix
+- Replaced Paper `<Menu>` in both `src/screens/ProfileScreen.tsx` (Account Language Picker Modal) and `src/screens/ProfileDetailsScreen.tsx` (3-dot Actions Modal) with self-contained React Native `Modal` + `Pressable` components.
+- Eliminates Paper `Menu` portal/anchor runtime dependencies completely across the app.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Simplified Chat App Bar Title (`ChatScreen`)
+
+### 🎯 Overview & User Request
+- Simplified the AppBar in `src/screens/ChatScreen.tsx` to display only the **Chats** (`चॅट्स` / `Chats`) title without subtitle text.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Removed Search Bar From Chat Tab (`ChatScreen`)
+
+### 🎯 Overview & User Request
+- Removed the search bar and search filter state (`searchQuery`, `filteredChats`) from `src/screens/ChatScreen.tsx`, rendering the chat threads directly below the AppBar.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Removed Search Bar From Chat Tab (`ChatScreen`)
+
+### 🎯 Overview & User Request
+- Removed the search bar and search filter state (`searchQuery`, `filteredChats`) from `src/screens/ChatScreen.tsx`, rendering the chat threads directly below the AppBar.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Moved Language Switcher From Home App Bar to Account Tab (`ProfileScreen`)
+
+### 🎯 Overview & User Request
+- Removed the language selector (`translate` + `<Menu>`) from the Home screen App Bar (`src/screens/HomeScreen.tsx`).
+- Moved the instant **मराठी / English** language switcher menu into the Account tab (`src/screens/ProfileScreen.tsx`), accessible both from the top Account banner `translate` button and the **Change Language** row.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Further Enlarged Profile Photo & Portrait Gallery Cards (`ProfileDetailsScreen`)
+
+### 🎯 Updates
+- Enlarged overlapping circular profile photo from `136×136` to `160×160` (`borderRadius: 80`, `marginBottom: -80`, `profileHeaderCard.paddingTop: 90`, `burgundyBackdrop.height: 138`).
+- Adjusted 2-column gallery photos to `width: '48.5%'` with taller `aspectRatio: 3 / 4` portrait proportions.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Enlarged Profile Avatar & Gallery Photos (`ProfileDetailsScreen`)
+
+### 🎯 Overview & User Request
+- Increased photo sizes in `src/screens/ProfileDetailsScreen.tsx` for better portrait and gallery visibility.
+
+### 🛠️ Updates
+- Enlarged overlapping circular profile photo from `116×116` to `136×136` (`borderRadius: 68`, `marginBottom: -68`, `profileHeaderCard.paddingTop: 78`).
+- Updated gallery grid from 3 small tiles per row (`31%`) to 2 larger tiles per row (`48.2%`, `borderRadius: 12`), creating 4 balanced rows for 8-photo galleries.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Removed Photos Count From Gallery Card Header (`ProfileDetailsScreen`)
+
+### 🎯 Overview & User Request
+- Removed `{galleryImages.length} Photos` count label from the Gallery card header in `src/screens/ProfileDetailsScreen.tsx`.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Show All Gallery Photos Directly Without Toggle (`ProfileDetailsScreen`)
+
+### 🎯 Overview & User Request
+- Removed the 6-photo preview limit, `+N` overlay, and `View all` / `Show less` toggle from `ProfileDetailsScreen.tsx` so all profile gallery photos render directly in the 3-column grid.
+- Preserved the swipeable full-screen photo viewer modal when tapping any photo.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Fixed Sign-In Mobile Number Overwriting Beyond 10 Digits
+
+### 🎯 Problem & Root Cause
+- In `src/screens/LoginScreen.tsx`, `handleMobileNumberChange` sliced `cleaned.slice(-10)` or stripped leading `91`/`0` whenever `cleaned.length > 10`, which erased already-entered digits when typing past 10 digits.
+
+### 🛠️ Solution & Fix
+- Guarded manual extra keystrokes once 10 digits are entered (`mobileNumber.length >= 10 && cleaned.length > 10 && !trimmed.startsWith('+91')`) so entered numbers stay intact.
+- Scoped `+91` / `91` / leading `0` stripping strictly to paste/OS-autofill inputs, truncating cleanly via `cleaned.slice(0, 10)`.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Multi-Photo Gallery Support (6+ / 8+ Photos) & Swipeable Full-Screen Viewer
+
+### 🎯 Overview & User Request
+- Handled profiles with many photos (e.g., 8 photos) cleanly in `ProfileDetailsScreen.tsx` and added an 8-photo sample `gallery` on `Sneha Sawant` in `src/data/dummyData.ts`.
+
+### 🛠️ Implementation Summary
+1. **Scalable Gallery Card (`ProfileDetailsScreen.tsx`)**:
+   - Caps initial grid preview cleanly at **6 thumbnails (2 rows of 3)** when a profile has more than 6 photos.
+   - Displays a `+N` dark overlay (`+2` for 8 photos) on the 6th tile and a **View all / Show less** (`सर्व पहा / कमी पहा`) toggle in the header so users can expand all 8 thumbnails inline without inflating initial page height.
+2. **Swipeable Full-Screen Photo Viewer (`Modal` + horizontal `FlatList`)**:
+   - Replaced static single-image modal with a horizontal `pagingEnabled` `FlatList` initialized at the tapped thumbnail index (`initialScrollIndex`), showing a live `1 / 8` counter pill at the top so users can swipe effortlessly across all photos.
+3. **Verification**:
+   - `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Added Gallery Images Card to View Profile (`ProfileDetailsScreen`)
+
+### 🎯 Overview & User Request
+- Added a **Gallery** (`फोटो गॅलरी`) card at the bottom of `ProfileDetailsScreen.tsx` immediately after the **Horoscope** card.
+
+### 🛠️ Implementation Summary
+- Added optional `gallery?: string[]` field to `Profile` in `src/data/dummyData.ts`.
+- Rendered a clean 3-column square thumbnail grid inside a themed white card at the bottom of `ProfileDetailsScreen.tsx` with photo count indicator.
+- Unified full-screen photo preview modal (`selectedPhoto`) so tapping either the circular profile photo or any gallery thumbnail opens the selected photo in full screen.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Refined Title & Subtext Styling in View Profile (`ProfileDetailsScreen`)
+
+### 🎯 Overview & User Request
+- Matched the exact title and subtext weight/size/color hierarchy shown in the user's reference screenshot (`ProfileDetailsScreen.tsx`).
+
+### 🛠️ Typography Adjustments
+- **Section Headers (`Contact Information`, `Basic Information`, etc.)**: Softened from heavy bold to clean `16px` medium (`fontWeight: '500'`) in `#901c60`.
+- **Field Titles (`Full Name`, `Phone`, `Age`, etc.)**: Clean `17px` regular (`fontWeight: '400'`) dark charcoal (`#1f1f24`).
+- **Field Subtext (`Ganesh **** ****`, `843****796`, `27 yrs`, etc.)**: Noticeably lighter/smaller `14px` regular muted gray (`#888890`, `lineHeight: 20`), with `#901c60` highlight preserved for status (`Unmarried`).
+- **Profile Name & ID**: Name set to `21px` medium (`fontWeight: '500'`); Profile ID set to `14px` `#888890`.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Improved App-Wide Font Size & Readability
+
+### 🎯 Overview & User Request
+- Increased small font sizes (`9px–13.5px`) across View Profile, Home, Matches, Search, Profile, Chat, and Notifications screens for comfortable mobile reading in both Marathi and English.
+
+### 🛠️ Typography Scale Updates
+- **View Profile (`src/screens/ProfileDetailsScreen.tsx`)**: Profile name `22px`, section headers `16.5px`, row labels `16px`, row values `15px` (`lineHeight: 22`), pill buttons `15px` (`height: 44`).
+- **Home (`src/screens/HomeScreen.tsx`)**: Section headings `16px`, card labels `12.5px`, card values `14.5px`, story names `12.5px`, membership details `11–16.5px`.
+- **Matches (`src/screens/MatchesScreen.tsx`)**: Names `17px`, profession/subtitles `14px`, meta/location `13px`, match reason `12px`, score badge `15.5px`.
+- **Profile (`src/screens/ProfileScreen.tsx`)**: Name `22px`, stats `20px` / `13px`, completion card `16px` / `13px`, menu titles `15.5px` / `13px`.
+- **Search (`src/screens/SearchScreen.tsx`)**, **Chat (`src/screens/ChatScreen.tsx`)**, **Notifications (`src/screens/NotificationsScreen.tsx`)**: Standardized AppBar titles to `20–21px` and list body text to `13.5–17px`.
+- **Verification**: `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Disabled Screenshots & Screen Recording Across App
+
+### 🎯 Overview & User Request
+- Disabled screenshots, screen recordings, and app-switcher previews across the app to protect member profile photos and contact privacy.
+
+### 🛠️ Implementation Summary
+1. **Expo Screen Capture (`App.tsx` & `package.json`)**:
+   - Installed SDK 57 compatible `expo-screen-capture` (`~57.0.4`) via `npx expo install expo-screen-capture`.
+   - Activated `ScreenCapture.preventScreenCaptureAsync('app-security')` (and `enableAppSwitcherProtectionAsync()` on iOS) inside `App.tsx`, safely guarded via `requireOptionalNativeModule('ExpoScreenCapture')` so older dev clients won't crash before rebuilding.
+2. **Android Window Security (`android/app/src/main/.../MainActivity.kt`)**:
+   - Set `WindowManager.LayoutParams.FLAG_SECURE` in `MainActivity.onCreate` for immediate native Android screenshot, screen recording, and recents-preview blocking.
+3. **Verification**:
+   - TypeScript compilation verified (`npx tsc --noEmit`): 0 errors.
+
+---
+
+## [2026-12-07] - Fixed Cropped Overlapping Circular Avatar in View Profile (`ProfileDetailsScreen`)
+
+### 🎯 Problem & Root Cause
+- On Android, React Native Paper's `<Surface elevation={2}>` wraps children in an elevated container that clips negative-margin overflow (`marginTop: -56`), cropping the top half of the circular profile photo at the white card's top border.
+
+### 🛠️ Solution & Fix
+- Moved `<TouchableOpacity style={styles.avatarWrapper}>` outside `<Surface>` as a sibling element in `headerSection` with `alignSelf: 'center'`, `marginBottom: -58`, `zIndex: 10`, and `elevation: 6`.
+- Added `paddingTop: 68` to `profileHeaderCard` so the full circular avatar sits cleanly on top of the card border without any clipping.
+- TypeScript compilation verified (`npx tsc --noEmit`): 0 errors.
+
+---
+
+## [2026-12-07] - App-Wide Consistent Theme & Polished View Profile Design
+
+### 🎯 Overview & User Request
+- Polished `ProfileDetailsScreen.tsx` while strictly keeping the user's screenshot design, and unified the entire app under one cohesive theme (`#901c60` Royal Burgundy, `#2e7d32` Verified/Active Green, `#f4f4f6` Neutral Canvas, `#ffffff` Cards, `#e6e6eb` Hairline Borders).
+
+### 🛠️ Changes & Consistency Audit
+1. **Unified Theme Palette (`src/theme/theme.ts`)**:
+   - Standardized `background: '#f4f4f6'`, `surface: '#ffffff'`, `surfaceVariant: '#f0f0f4'`, `outlineVariant: '#e6e6eb'`, `primary: '#901c60'`, `primaryContainer: '#fdf2f7'`, `tertiary: '#2e7d32'`.
+2. **Polished View Profile (`src/screens/ProfileDetailsScreen.tsx`)**:
+   - Kept the exact overlapping circular avatar card + burgundy backdrop + icon-row card structure from the user's screenshots.
+   - Polished card elevation shadows, `1px` neutral hairline borders (`outlineVariant`), matched `40px` height & `minWidth` on **View Contact** (`primary`) and **Chat** (`tertiary` green), refined label/value font weights, thinner dividers, and subtle `lock-outline` icon on masked phone/WhatsApp fields.
+3. **App-Wide Screen Alignment**:
+   - **Plan (`src/screens/PlanScreen.tsx`)**: Added matching burgundy `Appbar.Header` and consistent `borderRadius: 14` elevated cards.
+   - **Matches (`src/screens/MatchesScreen.tsx`)**: Added burgundy `Appbar.Header` and aligned cards, progress bar, and score badges to `useTheme()` tokens.
+   - **Search (`src/screens/SearchScreen.tsx`)**: Added burgundy `Appbar.Header` with back navigation and unified surface/pill colors.
+   - **Notifications (`src/screens/NotificationsScreen.tsx`)**: Added `Appbar.BackAction` in the burgundy header.
+   - **Profile (`src/screens/ProfileScreen.tsx`)**: Aligned background/borders to `useTheme()` tokens with safe-area-aware burgundy banner top padding.
+4. **Verification**:
+   - TypeScript compilation verified (`npx tsc --noEmit`): 0 errors.
+
+---
+
+## [2026-12-07] - Restored Reference View Profile Design (`ProfileDetailsScreen`)
+
+### 🎯 Overview & User Request
+- Restored `src/screens/ProfileDetailsScreen.tsx` to match the user's uploaded reference screenshots directly.
+
+### 🛠️ Implementation Summary
+- Burgundy `Appbar.Header` with back button, profile first name, Star shortlist action, and 3-dot overflow menu.
+- Floating white header card with overlapping circular avatar (`116px`), burgundy profile name, `Profile Id`, and side-by-side **View Contact** (burgundy pill) + **Chat** (green pill) buttons.
+- Clean elevated white section cards (`Contact Information`, `Basic Information`, `Personal Details`, `Education and Career`, `Horoscope`) on `#f2f2f5` with burgundy section titles and left-aligned burgundy icons.
+
+---
+
+## [2026-12-07] - Simplified & De-Cluttered View Profile Screen (`ProfileDetailsScreen`)
+
+### 🎯 Overview & User Request
+- Removed excess pink icon boxes, stacked pill chips, and heavy borders from `src/screens/ProfileDetailsScreen.tsx`, replacing them with a calm, clean, neutral card hierarchy.
+
+### 🛠️ Key Refinements
+1. **Clean Overlapping Header Card**:
+   - Neutral `#f5f5f7` screen canvas with crisp white cards (`#ffffff`, `borderRadius: 16`).
+   - Simple circular photo (`110px`), Name + Age + Verified icon, single `Profession • City` subtitle line, and two balanced pill buttons (**Send Interest** solid + **Chat** outlined).
+2. **Restrained Icon-Row Cards**:
+   - Clean outline icons (`#767680`) without colored box backgrounds, paired with `12px` labels, `15px` values, and subtle inset dividers.
+   - Separated **About** into a clean paragraph card, and kept **View Contact** as a subtle inline text link in **Contact Information**.
+3. **Verification**:
+   - Icon names validated against glyphmap; `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Simplified & De-Cluttered View Profile Screen (`ProfileDetailsScreen`)
+
+### 🎯 Overview & User Request
+- Removed excess pink icon boxes, stacked pill chips, and heavy borders from `src/screens/ProfileDetailsScreen.tsx`, replacing them with a calm, clean, neutral card hierarchy.
+
+### 🛠️ Key Refinements
+1. **Clean Overlapping Header Card**:
+   - Neutral `#f5f5f7` screen canvas with crisp white cards (`#ffffff`, `borderRadius: 16`).
+   - Simple circular photo (`110px`), Name + Age + Verified icon, single `Profession • City` subtitle line, and two balanced pill buttons (**Send Interest** solid + **Chat** outlined).
+2. **Restrained Icon-Row Cards**:
+   - Clean outline icons (`#767680`) without colored box backgrounds, paired with `12px` labels, `15px` values, and subtle inset dividers.
+   - Separated **About** into a clean paragraph card, and kept **View Contact** as a subtle inline text link in **Contact Information**.
+3. **Verification**:
+   - Icon names validated against glyphmap; `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Refined Overlapping-Avatar Profile View (MD3 Icon Badges, Quick Summary & Photo Preview)
+
+### 🎯 Overview & User Request
+- Improved the overlapping-avatar card View Profile layout in `src/screens/ProfileDetailsScreen.tsx` with modern Material Design 3 polish and interactive features.
+
+### 🛠️ Key Enhancements
+1. **Header & Overlapping Avatar Card**:
+   - Curved burgundy backdrop (`borderBottomLeftRadius: 24`, `borderBottomRightRadius: 24`) seamlessly framing the floating profile card.
+   - Tappable circular avatar (`118px`) with verified checkmark badge opening a full-screen photo preview `Modal`.
+   - Added `Profile ID` + `Match %` pills, quick summary chips (`Age`, `Height`, `Caste`, `City`), and primary **Send Interest** + **Chat** pill buttons.
+2. **Inline Contact Unlock & Dedicated About Quote Card**:
+   - Added a **View Contact** / **Unlocked** pill chip directly in the **Contact Information** card header to reveal masked phone/WhatsApp/full-name fields in place.
+   - Separated **About** into a dedicated quote card with a burgundy left accent border.
+3. **MD3 Icon Badges & Brand Palette**:
+   - Wrapped section row icons in `38×38` tinted squircle badges (`primaryContainer`) with crisp `1px` `outlineVariant` card borders on the soft blush background (`#fef7fa`).
+4. **Verification**:
+   - `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Classic Overlapping Avatar & Icon-List Card View Profile Screen
+
+### 🎯 Overview & User Request
+- Redesigned `ProfileDetailsScreen.tsx` and `AppNavigator.tsx` (`headerShown: false` on `ProfileDetails`) to match the requested matrimonial View Profile card layout: overlapping circular avatar header card + clean icon-row information cards.
+
+### 🛠️ Changes & Polish
+1. **Top App Bar & Overlapping Profile Card (`src/screens/ProfileDetailsScreen.tsx`, `src/navigation/AppNavigator.tsx`)**:
+   - Seamless burgundy `Appbar.Header` with back button, profile first name, shortlist Star icon (`star` / `star-outline`), and overflow menu (`dots-vertical`).
+   - Extended burgundy backdrop behind a floating white card with a centered circular profile photo (`116px`) overlapping the top edge (`marginTop: -54`, `borderWidth: 3.5`).
+   - Displays profile name, verified badge, `Profile Id`, and two pill buttons: **View Contact** (burgundy pill, unlocks contact info in-place) and **Chat** (green pill, navigates to `Main` -> `Chat`).
+2. **Icon-Row Section Cards (`InfoSectionCard`)**:
+   - White elevated cards (`Contact Information`, `Basic Information`, `Personal Details`, `Education and Career`, `Horoscope`) with burgundy section titles and left-aligned theme icons separated by subtle inset dividers.
+3. **Verification**:
+   - All 20 `MaterialCommunityIcons` names verified against glyphmap; `npx tsc --noEmit` passed with 0 errors.
+
+---
+
+## [2026-12-07] - Upgraded View Profile Screen: Editorial Hero Card, 2x2 Bento Grid & Floating Action Dock
+
+### 🎯 Overview & User Request
+- Upgraded `src/screens/ProfileDetailsScreen.tsx` with an impressive, scannable matrimonial layout combining an editorial hero photo card, a 2x2 bento snapshot grid, highlight chips, quote-styled bio card, structured detail cards, and a floating pill action dock.
+
+### 🛠️ Changes & Polish
+1. **Editorial Hero Photo Card (`src/screens/ProfileDetailsScreen.tsx`)**:
+   - Rounded `22px` hero card (`360px` height) with floating **Verified** and **Match %** badges at the top.
+   - Deep burgundy-tinted bottom `LinearGradient` overlay showcasing bilingual name, age, profession, and location.
+2. **2×2 Bento Snapshot Grid**:
+   - Quick-glance grid of 4 rounded mini-cards (`Age & Height`, `Education`, `Income & Role`, `Caste & Rashi`) with distinct MD3 pastel icon containers.
+3. **Key Highlights & Quote Bio Cards**:
+   - Compact **Key Highlights** chip strip (`ID Verified`, city/district, subcaste, manglik status).
+   - **About** card with quote icon and burgundy left accent border.
+4. **Floating Pill Action Dock**:
+   - Elevated rounded dock pinned above bottom safe-area inset with quick **Shortlist**, **Chat** (`Main` -> `Chat`), and **Send Interest** actions.
+5. **Verification**:
+   - Icon names validated against `MaterialCommunityIcons` glyphmap and TypeScript compilation verified (`npx tsc --noEmit`): 0 errors.
+
+---
+
+## [2026-12-07] - Card-Based View Profile Page (`ProfileDetailsScreen`)
+
+### 🎯 Overview & User Request
+- Redesigned `src/screens/ProfileDetailsScreen.tsx` into a clean, simple card-based View Profile page using React Native Paper MD3 components and theme tokens.
+
+### 🛠️ Changes & Polish
+1. **Modular Card-Based Layout (`src/screens/ProfileDetailsScreen.tsx`)**:
+   - **Profile Summary Card**: Full-width rounded photo header (`300px`), verified badge, quick shortlist icon button, bilingual name/age, location, and summary attribute pills (`height`, `caste`, `city`/`district`).
+   - **About Card**: Dedicated card displaying the member's bio (`परिचय` / `About`).
+   - **Basic Details Card**: Structured label-value rows with dividers for height, caste, subcaste, district, and location.
+   - **Education & Career Card**: Clean rows for education, profession, company, and income.
+   - **Horoscope Card**: Conditionally rendered card for `Rashi` and `Manglik` details.
+   - **Pinned Bottom Action Bar**: Sticky MD3 footer with **Shortlist** (`outlined`) and **Send Interest** (`contained`) actions respecting safe-area bottom insets.
+   - **Reusable Helpers**: Extracted `SectionCard` and `DetailList` components to keep section layouts uniform without duplication.
+2. **Verification**:
+   - TypeScript compilation verified (`npx tsc --noEmit`): 0 errors.
+
+---
+
+## [2026-12-07] - App Bar Language Switcher, Search Navigation & Plan Tab Polish
+
+### 🎯 Overview & User Request
+- Replaced the Search tab in Bottom Navigation with the **Plan** tab (`MainTabNavigator.tsx` & `PlanScreen.tsx`).
+- Moved Search into the Top App Bar (`HomeScreen.tsx`) and added a quick Language Switcher option in the App Bar.
+
+### 🛠️ Changes & Polish
+1. **Top App Bar (`src/screens/HomeScreen.tsx`)**:
+   - Added a React Native Paper `Menu` anchored to `<Appbar.Action icon="translate" ... />` (`accessibilityLabel={t('appBarLanguage')}`) allowing instant switching between **मराठी** and **English**.
+   - Kept the Search action (`magnify`) navigating to the `Search` stack screen alongside Notifications.
+2. **Search Screen Back Navigation (`src/screens/SearchScreen.tsx`)**:
+   - Added a conditional back arrow (`arrow-left`) in the Search header when `navigation.canGoBack()` is true so users navigating from the App Bar can easily return.
+3. **Plan Tab (`src/screens/PlanScreen.tsx`)**:
+   - Added `SafeAreaView` (`edges={['top']}`) and `StatusBar` so plan cards render cleanly below the device status bar.
+4. **Language Selection (`src/screens/LanguageSelectionScreen.tsx`)**:
+   - Added `navigation.goBack()` handling when opened from within the authenticated stack (e.g., Profile screen).
+5. **Verification**:
+   - TypeScript compilation verified (`npx tsc --noEmit`): 0 errors.
+
+---
+
 ## [2026-11-24] - App Bar Simplification: Kept Only App Name, Removed Heart & Chat Action
 
 ### 🎯 Problem & User Request

@@ -45,18 +45,21 @@ export const LoginScreen = ({ navigation }: any) => {
   }, [fadeAnim, slideAnim]);
 
   const handleMobileNumberChange = (text: string) => {
-    // Only allow numeric characters
+    const trimmed = text.trim();
     let cleaned = text.replace(/[^0-9]/g, '');
 
-    // Handle country code +91 or leading 0 from autofill / suggestion
-    if (cleaned.length > 10) {
-      if (cleaned.startsWith('91')) {
-        cleaned = cleaned.slice(2);
-      } else if (cleaned.startsWith('0')) {
-        cleaned = cleaned.slice(1);
-      } else {
-        cleaned = cleaned.slice(-10);
-      }
+    // Preserve already-entered 10 digits if user keeps typing extra digits manually.
+    if (mobileNumber.length >= 10 && cleaned.length > 10 && !trimmed.startsWith('+91')) {
+      return;
+    }
+
+    // Handle country code (+91 / 91) or leading 0 only on paste or OS autofill.
+    if (trimmed.startsWith('+91') && cleaned.startsWith('91') && cleaned.length > 10) {
+      cleaned = cleaned.slice(2);
+    } else if (mobileNumber.length < 10 && cleaned.length === 12 && cleaned.startsWith('91')) {
+      cleaned = cleaned.slice(2);
+    } else if (mobileNumber.length < 10 && cleaned.length === 11 && cleaned.startsWith('0')) {
+      cleaned = cleaned.slice(1);
     }
 
     setMobileNumber(cleaned.slice(0, 10));

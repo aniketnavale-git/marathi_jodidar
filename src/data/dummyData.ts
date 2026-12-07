@@ -15,6 +15,7 @@ export interface Profile {
   income?: string;
   bio: string;
   imageUrl: string;
+  gallery?: string[];
   isVerified?: boolean;
   rashi?: string;
   manglik?: string;
@@ -38,6 +39,16 @@ const allDummyProfiles: Profile[] = [
     income: '₹1,00,000 / महिना',
     bio: 'साधी, सकारात्मक आणि कुटुंबप्रिय. करिअरसोबत चांगले संस्कार आणि मूल्यांना महत्त्व देणारी. सुसंस्कृत कुटुंबातील जोडीदाराचा शोध आहे.',
     imageUrl: 'https://images.unsplash.com/photo-1583341612074-ccea5cd64f6a?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1583341612074-ccea5cd64f6a?w=800&q=80',
+      'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1607190074257-dd4b7af0309f?w=800&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1597897545901-6ac15b725974?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=800&q=80',
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800&q=80',
+    ],
     isVerified: true,
     rashi: 'कर्क रास',
     manglik: 'नाही (Non-Manglik)',
@@ -145,6 +156,27 @@ const allDummyProfiles: Profile[] = [
     imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80',
     isVerified: true,
     rashi: 'मेष रास',
+    manglik: 'नाही',
+  },
+  {
+    id: '7',
+    name: 'Neha Joshi',
+    marathiName: 'नेहा जोशी',
+    age: 28,
+    height: '5\'4"',
+    caste: 'Brahmin',
+    subcaste: 'Deshastha',
+    education: 'MCA',
+    profession: 'UX Designer',
+    company: 'Design Studio Pune',
+    location: 'Pune, Maharashtra',
+    city: 'Pune',
+    district: 'Pune',
+    income: '₹90,000 / month',
+    bio: 'Creative, family-oriented and looking for a thoughtful life partner.',
+    imageUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80',
+    isVerified: true,
+    rashi: 'कन्या रास',
     manglik: 'नाही',
   }
 ];

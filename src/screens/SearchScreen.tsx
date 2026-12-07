@@ -8,17 +8,15 @@ import {
   Image,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { Text } from 'react-native-paper';
+import { Appbar, Text, useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { dummyProfiles, Profile } from '../data/dummyData';
 import { useLanguage } from '../context/LanguageContext';
 import { primaryColor } from '../theme/theme';
 
-const primaryLight = '#fdf2f7';
-
 export const SearchScreen = ({ navigation }: any) => {
-  const { t, language } = useLanguage();
+  const theme = useTheme();
+  const { language } = useLanguage();
   const allCity = language === 'mr' ? 'सर्व' : 'All';
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState<string>(allCity);
@@ -86,20 +84,35 @@ export const SearchScreen = ({ navigation }: any) => {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <StatusBar style="dark" />
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <StatusBar style="light" />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>
-          {language === 'mr' ? 'जोडीदार शोधा' : 'Search Matches'}
-        </Text>
-        <Text style={styles.headerSub}>
+      <Appbar.Header style={{ backgroundColor: theme.colors.primary, elevation: 0 }}>
+        {navigation?.canGoBack?.() && (
+          <Appbar.BackAction color={theme.colors.onPrimary} onPress={() => navigation.goBack()} />
+        )}
+        <Appbar.Content
+          title={language === 'mr' ? 'जोडीदार शोधा' : 'Search Matches'}
+          titleStyle={{ color: theme.colors.onPrimary, fontSize: 20, fontWeight: '600' }}
+        />
+      </Appbar.Header>
+
+      {/* Search & Filters Header */}
+      <View
+        style={[
+          styles.header,
+          {
+            backgroundColor: theme.colors.surface,
+            borderBottomColor: theme.colors.outlineVariant,
+          },
+        ]}
+      >
+        <Text style={[styles.headerSub, { color: theme.colors.onSurfaceVariant }]}>
           {language === 'mr' ? 'नाव, जात, शिक्षण किंवा शहरावरून शोधा' : 'Search by name, caste, education or city'}
         </Text>
 
         {/* Search Input Box */}
-        <View style={styles.searchBar}>
+        <View style={[styles.searchBar, { backgroundColor: theme.colors.surfaceVariant }]}>
           <MaterialCommunityIcons name="magnify" size={22} color="#777" />
           <TextInput
             placeholder={language === 'mr' ? 'उदा. पुणे, मराठा, इंजिनिअर, स्नेहा...' : 'e.g. Pune, Maratha, Engineer, Sneha...'}
@@ -125,7 +138,9 @@ export const SearchScreen = ({ navigation }: any) => {
                 key={city}
                 style={[
                   styles.cityPill,
-                  isSelected ? styles.cityPillActive : styles.cityPillInactive,
+                  isSelected
+                    ? { backgroundColor: theme.colors.primary }
+                    : { backgroundColor: theme.colors.surfaceVariant },
                 ]}
                 onPress={() => setSelectedCity(city)}
               >
@@ -169,7 +184,7 @@ export const SearchScreen = ({ navigation }: any) => {
           </View>
         }
       />
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -186,13 +201,24 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#f0f0f0',
   },
+  headerTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  backBtn: {
+    marginTop: 2,
+  },
+  headerTitleCol: {
+    flex: 1,
+  },
   headerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
     color: primaryColor,
   },
   headerSub: {
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#666666',
     marginTop: 2,
     marginBottom: 12,
@@ -203,12 +229,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#f1f2f5',
     borderRadius: 12,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 9,
     gap: 8,
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 15.5,
     color: '#333333',
     padding: 0,
   },
@@ -219,7 +245,7 @@ const styles = StyleSheet.create({
   },
   cityPill: {
     paddingHorizontal: 14,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: 16,
   },
   cityPillActive: {
@@ -229,7 +255,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f1f2f5',
   },
   cityPillText: {
-    fontSize: 12,
+    fontSize: 13.5,
     fontWeight: '600',
   },
   cityPillTextActive: {
@@ -244,7 +270,7 @@ const styles = StyleSheet.create({
     paddingBottom: 90,
   },
   resultCount: {
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#777777',
     marginBottom: 10,
     fontWeight: '500',
@@ -281,12 +307,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   nameText: {
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: 'bold',
     color: '#222222',
   },
   subText: {
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#666666',
     marginTop: 2,
   },
@@ -297,7 +323,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   locationText: {
-    fontSize: 11,
+    fontSize: 13,
     color: '#777777',
   },
   emptyContainer: {

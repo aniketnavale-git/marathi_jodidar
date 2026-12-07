@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text as NativeText, View } from 'react-native';
+import { Pressable, Text as NativeText, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeScreen } from '../screens/HomeScreen';
 import { MatchesScreen } from '../screens/MatchesScreen';
@@ -20,6 +21,18 @@ export const MainTabNavigator = () => {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
+        tabBarButton: (props) => {
+          const { ref: _ref, ...buttonProps } = props as any;
+          return (
+            <Pressable
+              {...buttonProps}
+              onPress={(event) => {
+                Haptics.selectionAsync().catch(() => undefined);
+                props.onPress?.(event);
+              }}
+            />
+          );
+        },
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: '#777777',
         tabBarLabelStyle: {

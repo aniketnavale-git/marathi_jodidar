@@ -1,364 +1,151 @@
-import React, { useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  FlatList,
-  Image,
-  TouchableOpacity,
-} from 'react-native';
+import React from 'react';
+import { FlatList, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { Text } from 'react-native-paper';
+import { Appbar, Text, useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useInterests } from '../context/InterestsContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Profile } from '../data/dummyData';
+import { dummyProfiles, Profile } from '../data/dummyData';
 import { primaryColor } from '../theme/theme';
 
-const primaryLight = '#fdf2f7';
+const todayMatches = dummyProfiles.slice(0, 5);
+
+const getMatchScore = (id: string) => 96 - ((parseInt(id, 10) || 1) % 4) * 3;
 
 export const MatchesScreen = ({ navigation }: any) => {
-  const { t, language } = useLanguage();
-  const [activeTab, setActiveTab] = useState<'sent' | 'favorites'>('sent');
-  const {
-    getSentInterestProfiles,
-    getFavoritedProfiles,
-    toggleInterest,
-    toggleFavorite,
-  } = useInterests();
+  const theme = useTheme();
+  const { language } = useLanguage();
+  const isMr = language === 'mr';
 
-  const sentProfiles = getSentInterestProfiles();
-  const favoriteProfiles = getFavoritedProfiles();
+  const renderMatch = ({ item, index }: { item: Profile; index: number }) => {
+    const displayName = isMr ? (item.marathiName || item.name) : item.name;
+    const reasons = `${item.location.split(',')[0]} • ${item.education}`;
 
-  const currentList = activeTab === 'sent' ? sentProfiles : favoriteProfiles;
-
-  const renderProfileItem = ({ item }: { item: Profile }) => {
     return (
       <TouchableOpacity
-        style={styles.card}
-        activeOpacity={0.85}
+        style={[
+          styles.card,
+          {
+            backgroundColor: theme.colors.surface,
+            borderColor: theme.colors.outlineVariant,
+          },
+        ]}
+        activeOpacity={0.88}
         onPress={() => navigation.navigate('ProfileDetails', { profile: item })}
+        accessibilityLabel={isMr ? `${displayName} चे प्रोफाइल उघडा` : `Open ${displayName}'s profile`}
       >
-        <Image source={{ uri: item.imageUrl }} style={styles.thumbnail} />
-
-        <View style={styles.infoCol}>
-          <View style={styles.row}>
-            <Text style={styles.nameText}>
-              {item.marathiName || item.name}, {item.age}
-            </Text>
-            {item.isVerified && (
-              <MaterialCommunityIcons name="check-decagram" size={16} color="#2e7d32" />
-            )}
-          </View>
-
-          <Text style={styles.metaText} numberOfLines={1}>
-            {item.caste} • {item.height}
-          </Text>
-
-          <Text style={styles.metaText} numberOfLines={1}>
-            {item.education} • {item.profession}
-          </Text>
-
-          <View style={styles.locationRow}>
-            <MaterialCommunityIcons name="map-marker-outline" size={14} color="#777" />
-            <Text style={styles.locationText}>{item.location}</Text>
-          </View>
-
-          <View style={styles.badgeRow}>
-            {activeTab === 'sent' ? (
-              <View style={styles.statusBadgeSent}>
-                <MaterialCommunityIcons name="clock-outline" size={12} color="#ffffff" />
-                <Text style={styles.statusBadgeText}>{t('waitingResponse')}</Text>
-              </View>
-            ) : (
-              <View style={styles.statusBadgeFav}>
-                <MaterialCommunityIcons name="heart" size={12} color="#ffffff" />
-                <Text style={styles.statusBadgeText}>{t('shortlistedProfile')}</Text>
-              </View>
-            )}
-          </View>
+        <View style={styles.imageWrap}>
+          <Image source={{ uri: item.imageUrl }} style={styles.image} />
+          <View style={styles.positionBadge}><Text style={styles.positionText}>{index + 1}/5</Text></View>
         </View>
-
-        <TouchableOpacity
-          style={styles.removeBtn}
-          onPress={() =>
-            activeTab === 'sent' ? toggleInterest(item.id) : toggleFavorite(item.id)
-          }
-          activeOpacity={0.7}
-        >
-          <MaterialCommunityIcons name="close-circle-outline" size={20} color="#999" />
-        </TouchableOpacity>
+        <View style={styles.info}>
+          <View style={styles.nameRow}>
+            <Text style={[styles.name, { color: theme.colors.onSurface }]} numberOfLines={1}>
+              {displayName}, {item.age}
+            </Text>
+            {item.isVerified && <MaterialCommunityIcons name="check-decagram" size={16} color={theme.colors.tertiary} />}
+          </View>
+          <Text style={[styles.profession, { color: theme.colors.primary }]} numberOfLines={1}>{item.profession}</Text>
+          <Text style={styles.meta} numberOfLines={1}>{item.height} • {item.caste}</Text>
+          <View style={styles.locationRow}>
+            <MaterialCommunityIcons name="map-marker-outline" size={14} color={theme.colors.onSurfaceVariant} />
+            <Text style={styles.location} numberOfLines={1}>{item.location}</Text>
+          </View>
+          <Text style={styles.reason} numberOfLines={1}>
+            {isMr ? 'तुमच्यासाठी जुळते' : 'Why this matches'}: {reasons}
+          </Text>
+        </View>
+        <View style={[styles.scoreBadge, { backgroundColor: theme.colors.primaryContainer }]}>
+          <Text style={[styles.score, { color: theme.colors.primary }]}>{getMatchScore(item.id)}%</Text>
+          <Text style={[styles.scoreLabel, { color: theme.colors.primary }]}>{isMr ? 'जुळणी' : 'MATCH'}</Text>
+        </View>
       </TouchableOpacity>
     );
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <StatusBar style="dark" />
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <StatusBar style="light" />
+      <Appbar.Header style={{ backgroundColor: theme.colors.primary, elevation: 0 }}>
+        <Appbar.Content
+          title={isMr ? 'आजच्या ५ जुळण्या' : "Today's 5 Matches"}
+          titleStyle={{ color: theme.colors.onPrimary, fontSize: 20, fontWeight: '600' }}
+        />
+      </Appbar.Header>
 
-      {/* Screen Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>{t('matchesTitle')}</Text>
-        <Text style={styles.headerSub}>{t('matchesSub')}</Text>
-
-        {/* Segment Tabs */}
-        <View style={styles.tabContainer}>
-          <TouchableOpacity
-            style={[styles.tabButton, activeTab === 'sent' && styles.tabButtonActive]}
-            onPress={() => setActiveTab('sent')}
-            activeOpacity={0.8}
-          >
-            <MaterialCommunityIcons
-              name="send-check"
-              size={18}
-              color={activeTab === 'sent' ? primaryColor : '#777'}
-            />
-            <Text
-              style={[
-                styles.tabText,
-                activeTab === 'sent' ? styles.tabTextActive : styles.tabTextInactive,
-              ]}
-            >
-              {t('sentInterests')} ({sentProfiles.length})
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.tabButton, activeTab === 'favorites' && styles.tabButtonActive]}
-            onPress={() => setActiveTab('favorites')}
-            activeOpacity={0.8}
-          >
-            <MaterialCommunityIcons
-              name="heart"
-              size={18}
-              color={activeTab === 'favorites' ? primaryColor : '#777'}
-            />
-            <Text
-              style={[
-                styles.tabText,
-                activeTab === 'favorites' ? styles.tabTextActive : styles.tabTextInactive,
-              ]}
-            >
-              {t('shortlisted')} ({favoriteProfiles.length})
-            </Text>
-          </TouchableOpacity>
+      <View
+        style={[
+          styles.header,
+          {
+            backgroundColor: theme.colors.surface,
+            borderBottomColor: theme.colors.outlineVariant,
+          },
+        ]}
+      >
+        <View style={styles.headerTitleRow}>
+          <Text style={[styles.subtitle, { color: theme.colors.onSurfaceVariant }]}>
+            {isMr ? 'तुमच्यासाठी खास निवडलेली प्रोफाइल्स' : 'Profiles selected especially for you'}
+          </Text>
+          <View style={[styles.countBadge, { backgroundColor: theme.colors.primaryContainer }]}>
+            <Text style={[styles.countText, { color: theme.colors.primary }]}>{todayMatches.length}/5</Text>
+          </View>
+        </View>
+        <View style={[styles.progressTrack, { backgroundColor: theme.colors.surfaceVariant }]}>
+          <View
+            style={[
+              styles.progressFill,
+              { width: `${(todayMatches.length / 5) * 100}%`, backgroundColor: theme.colors.primary },
+            ]}
+          />
         </View>
       </View>
-
-      {/* List */}
       <FlatList
-        data={currentList}
-        keyExtractor={item => item.id}
-        renderItem={renderProfileItem}
-        contentContainerStyle={styles.listContainer}
+        data={todayMatches}
+        keyExtractor={(item) => item.id}
+        renderItem={renderMatch}
+        contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <MaterialCommunityIcons
-              name={activeTab === 'sent' ? 'heart-broken-outline' : 'heart-outline'}
-              size={64}
-              color="#ccc"
-            />
-            <Text style={styles.emptyTitle}>
-              {activeTab === 'sent'
-                ? t('noSentInterests')
-                : t('noShortlisted')}
-            </Text>
-            <Text style={styles.emptySubtitle}>
-              {t('emptyMatchesSub')}
-            </Text>
-            <TouchableOpacity
-              style={styles.exploreBtn}
-              onPress={() => navigation.navigate('Home')}
-            >
-              <Text style={styles.exploreBtnText}>{t('exploreProfiles')}</Text>
-            </TouchableOpacity>
+        ListFooterComponent={
+          <View style={styles.footer}>
+            <MaterialCommunityIcons name="calendar-check-outline" size={28} color={theme.colors.primary} />
+            <Text style={styles.footerTitle}>{isMr ? 'आजच्या जुळण्या पूर्ण झाल्या' : "You've reached today's matches"}</Text>
+            <Text style={styles.footerText}>{isMr ? 'उद्या नवीन जुळण्या तपासा.' : 'Check back tomorrow for new profiles.'}</Text>
           </View>
         }
       />
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f4f4f6',
-  },
-  header: {
-    backgroundColor: '#ffffff',
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: primaryColor,
-  },
-  headerSub: {
-    fontSize: 12,
-    color: '#666',
-    marginTop: 2,
-    marginBottom: 12,
-  },
-  tabContainer: {
-    flexDirection: 'row',
-    backgroundColor: '#f1f2f5',
-    borderRadius: 10,
-    padding: 3,
-    gap: 4,
-  },
-  tabButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 9,
-    borderRadius: 8,
-    gap: 6,
-  },
-  tabButtonActive: {
-    backgroundColor: '#ffffff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  tabText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  tabTextActive: {
-    color: primaryColor,
-    fontWeight: 'bold',
-  },
-  tabTextInactive: {
-    color: '#666',
-  },
-  listContainer: {
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 95,
-  },
-  card: {
-    flexDirection: 'row',
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#e8e8e8',
-    alignItems: 'center',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-  },
-  thumbnail: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: '#e0e0e0',
-  },
-  infoCol: {
-    flex: 1,
-    marginLeft: 14,
-    marginRight: 6,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  nameText: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: '#222',
-  },
-  metaText: {
-    fontSize: 12,
-    color: '#666',
-    marginTop: 2,
-  },
-  locationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 3,
-    gap: 3,
-  },
-  locationText: {
-    fontSize: 11,
-    color: '#777',
-  },
-  badgeRow: {
-    marginTop: 6,
-  },
-  statusBadgeSent: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#f57c00',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    gap: 4,
-  },
-  statusBadgeFav: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#e91e63',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    gap: 4,
-  },
-  statusBadgeText: {
-    color: '#ffffff',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  removeBtn: {
-    padding: 6,
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    paddingVertical: 60,
-    paddingHorizontal: 20,
-  },
-  emptyTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#444',
-    marginTop: 12,
-    textAlign: 'center',
-  },
-  emptySubtitle: {
-    fontSize: 13,
-    color: '#777',
-    textAlign: 'center',
-    marginTop: 6,
-    marginBottom: 20,
-    lineHeight: 18,
-  },
-  exploreBtn: {
-    backgroundColor: primaryLight,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: primaryColor,
-  },
-  exploreBtnText: {
-    color: primaryColor,
-    fontSize: 13,
-    fontWeight: 'bold',
-  },
+  container: { flex: 1, backgroundColor: '#f4f4f6' },
+  header: { backgroundColor: '#ffffff', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: '#eeeeee' },
+  headerTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { color: primaryColor, fontSize: 21, fontWeight: '800' },
+  subtitle: { color: '#666666', fontSize: 14, marginTop: 3 },
+  countBadge: { backgroundColor: '#fce4ec', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7 },
+  countText: { color: primaryColor, fontSize: 13.5, fontWeight: '800' },
+  progressTrack: { height: 5, backgroundColor: '#f0dbe4', borderRadius: 3, marginTop: 14, overflow: 'hidden' },
+  progressFill: { height: '100%', backgroundColor: primaryColor, borderRadius: 3 },
+  list: { padding: 16, paddingBottom: 100 },
+  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#ffffff', borderRadius: 16, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: '#eeeeee', elevation: 2, shadowColor: '#000000', shadowOpacity: 0.06, shadowRadius: 4, shadowOffset: { width: 0, height: 2 } },
+  imageWrap: { position: 'relative' },
+  image: { width: 82, height: 100, borderRadius: 12, backgroundColor: '#eeeeee' },
+  positionBadge: { position: 'absolute', left: 5, bottom: 5, backgroundColor: 'rgba(0,0,0,0.62)', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
+  positionText: { color: '#ffffff', fontSize: 10.5, fontWeight: '700' },
+  info: { flex: 1, marginLeft: 12, marginRight: 7 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  name: { flexShrink: 1, color: '#222222', fontSize: 17, fontWeight: '800' },
+  profession: { color: primaryColor, fontSize: 14, fontWeight: '600', marginTop: 4 },
+  meta: { color: '#666666', fontSize: 13, marginTop: 3 },
+  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 3 },
+  location: { flex: 1, color: '#777777', fontSize: 13 },
+  reason: { color: '#8a4b68', fontSize: 12, marginTop: 6 },
+  scoreBadge: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff1f6', borderRadius: 26 },
+  score: { color: primaryColor, fontSize: 15.5, fontWeight: '800' },
+  scoreLabel: { color: primaryColor, fontSize: 9, fontWeight: '800', marginTop: 1 },
+  footer: { alignItems: 'center', paddingVertical: 24, paddingHorizontal: 24 },
+  footerTitle: { color: '#444444', fontSize: 16.5, fontWeight: '700', marginTop: 8 },
+  footerText: { color: '#777777', fontSize: 14, marginTop: 4 },
 });
 
 export default MatchesScreen;

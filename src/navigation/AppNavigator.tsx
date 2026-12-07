@@ -13,6 +13,7 @@ import { SplashScreen } from '../screens/SplashScreen';
 import { LanguageSelectionScreen } from '../screens/LanguageSelectionScreen';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
 import { SearchScreen } from '../screens/SearchScreen';
+import { FilterScreen } from '../screens/FilterScreen';
 import { useTheme } from 'react-native-paper';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -82,14 +83,15 @@ export const AppNavigator = () => {
             component={SearchScreen}
             options={{ headerShown: false }}
           />
+          <Stack.Screen
+            name="Filter"
+            component={FilterScreen}
+            options={{ headerShown: false }}
+          />
           <Stack.Screen 
             name="ProfileDetails" 
             component={ProfileDetailsScreen} 
-            options={({ route }: any) => ({ 
-              title: language === 'en'
-                ? (route.params?.profile?.name || 'Profile Details')
-                : (route.params?.profile?.marathiName || route.params?.profile?.name || 'प्रोफाइल तपशील'),
-            })} 
+            options={{ headerShown: false }}
           />
           <Stack.Screen 
             name="LanguageSelection" 

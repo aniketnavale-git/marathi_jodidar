@@ -174,6 +174,9 @@ export const NotificationsScreen = ({ navigation }: any) => {
 
       {/* Header */}
       <Appbar.Header style={{ backgroundColor: primaryColor, elevation: 0 }}>
+        {navigation?.canGoBack?.() && (
+          <Appbar.BackAction color="#ffffff" onPress={() => navigation.goBack()} />
+        )}
         <Appbar.Content
           title={
             <View>
@@ -244,16 +247,16 @@ export const NotificationsScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f4f4f6',
+    backgroundColor: '#ffffff',
   },
   headerTitle: {
     color: '#ffffff',
-    fontSize: 17,
+    fontSize: 20,
     fontWeight: '600',
   },
   headerSubtitle: {
-    color: 'rgba(255, 255, 255, 0.8)',
-    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.82)',
+    fontSize: 13,
   },
   filterRow: {
     flexDirection: 'row',
@@ -281,6 +284,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   listContent: {
+    flexGrow: 1,
     backgroundColor: '#ffffff',
   },
   card: {

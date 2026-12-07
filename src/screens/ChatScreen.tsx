@@ -65,7 +65,6 @@ const sampleChats: ChatThread[] = [
 export const ChatScreen = ({ navigation }: any) => {
   const insets = useSafeAreaInsets();
   const { t, language } = useLanguage();
-  const [searchQuery, setSearchQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [activeChat, setActiveChat] = useState<ChatThread | null>(null);
   const [chatMessage, setChatMessage] = useState('');
@@ -79,13 +78,6 @@ export const ChatScreen = ({ navigation }: any) => {
     setRefreshing(true);
     setTimeout(() => setRefreshing(false), 600);
   };
-
-  const filteredChats = sampleChats.filter((item) => {
-    const name = (language === 'mr' ? item.profile.marathiName : item.profile.name) || item.profile.name;
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return true;
-    return name.toLowerCase().includes(q) || item.profile.location.toLowerCase().includes(q);
-  });
 
   const handleSendMessage = () => {
     if (!chatMessage.trim()) return;
@@ -150,37 +142,14 @@ export const ChatScreen = ({ navigation }: any) => {
       {/* Header */}
       <Appbar.Header style={{ backgroundColor: primaryColor, elevation: 0 }}>
         <Appbar.Content
-          title={
-            <View>
-              <Text style={styles.headerTitle}>{t('chatTitle')}</Text>
-              <Text style={styles.headerSubtitle}>{t('chatSubtitle')}</Text>
-            </View>
-          }
+          title={language === 'mr' ? 'चॅट्स' : 'Chats'}
+          titleStyle={styles.headerTitle}
         />
       </Appbar.Header>
 
-      {/* Search Input */}
-      <View style={styles.searchContainer}>
-        <TextInput
-          placeholder={t('search')}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          mode="outlined"
-          style={styles.searchInput}
-          outlineStyle={styles.searchOutline}
-          left={<TextInput.Icon icon="magnify" color="#888" />}
-          right={
-            searchQuery.length > 0 ? (
-              <TextInput.Icon icon="close-circle" color="#888" onPress={() => setSearchQuery('')} />
-            ) : null
-          }
-          theme={{ colors: { primary: primaryColor } }}
-        />
-      </View>
-
       {/* Chat List */}
       <FlatList
-        data={filteredChats}
+        data={sampleChats}
         keyExtractor={(item) => item.id}
         renderItem={renderChatItem}
         ItemSeparatorComponent={() => <Divider style={{ backgroundColor: '#eeeeee' }} />}
@@ -291,32 +260,15 @@ export const ChatScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f4f4f6',
+    backgroundColor: '#ffffff',
   },
   headerTitle: {
     color: '#ffffff',
-    fontSize: 17,
+    fontSize: 20,
     fontWeight: '600',
   },
-  headerSubtitle: {
-    color: 'rgba(255, 255, 255, 0.8)',
-    fontSize: 12,
-  },
-  searchContainer: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 8,
-    backgroundColor: '#ffffff',
-  },
-  searchInput: {
-    backgroundColor: '#ffffff',
-    height: 48,
-  },
-  searchOutline: {
-    borderRadius: 8,
-    borderColor: '#d0d0d0',
-  },
   listContent: {
+    flexGrow: 1,
     backgroundColor: '#ffffff',
   },
   chatCard: {

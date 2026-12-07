@@ -11,7 +11,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLanguage, Language } from '../context/LanguageContext';
 
-export const LanguageSelectionScreen = ({ onComplete }: { onComplete?: () => void }) => {
+export const LanguageSelectionScreen = ({
+  onComplete,
+  navigation,
+}: {
+  onComplete?: () => void;
+  navigation?: any;
+}) => {
   const theme = useTheme();
   const primaryColor = theme.colors.primary;
   const primaryLight = theme.colors.primaryContainer ? `${primaryColor}15` : '#fdf2f7';
@@ -22,6 +28,8 @@ export const LanguageSelectionScreen = ({ onComplete }: { onComplete?: () => voi
     selectLanguage(chosenLang);
     if (onComplete) {
       onComplete();
+    } else if (navigation?.canGoBack?.()) {
+      navigation.goBack();
     }
   };
 

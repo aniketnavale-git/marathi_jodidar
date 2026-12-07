@@ -1,16 +1,118 @@
-import React from 'react';
-import { View, StyleSheet, ScrollView, Image, TouchableOpacity, Alert, StatusBar } from 'react-native';
-import { Text, Divider } from 'react-native-paper';
+import React, { useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Image,
+  TouchableOpacity,
+  Alert,
+  Modal,
+  Pressable,
+} from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { Appbar, Divider, Surface, Switch, Text, useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { primaryColor } from '../theme/theme';
+import { useInterests } from '../context/InterestsContext';
+
+type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+
+interface SettingRowItem {
+  key: string;
+  icon: IconName;
+  title: string;
+  sub: string;
+  badgeText?: string;
+  switchValue?: boolean;
+  onToggle?: (val: boolean) => void;
+  onPress?: () => void;
+  hideArrow?: boolean;
+}
+
+const SettingsSectionCard = ({
+  title,
+  items,
+}: {
+  title: string;
+  items: SettingRowItem[];
+}) => {
+  const theme = useTheme();
+
+  return (
+    <Surface
+      style={[
+        styles.sectionCard,
+        {
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.outlineVariant,
+        },
+      ]}
+      elevation={1}
+    >
+      <Text style={[styles.sectionHeaderText, { color: theme.colors.primary }]}>{title}</Text>
+
+      {items.map((item, index) => {
+        const isSwitchRow = typeof item.switchValue === 'boolean';
+        const isStaticRow = !isSwitchRow && !item.onPress;
+
+        return (
+          <React.Fragment key={item.key}>
+            <TouchableOpacity
+              style={styles.settingRow}
+              activeOpacity={isSwitchRow || isStaticRow ? 1 : 0.72}
+              disabled={isStaticRow}
+              onPress={isSwitchRow ? () => item.onToggle?.(!item.switchValue) : item.onPress}
+            >
+              <View style={styles.rowIconBox}>
+                <MaterialCommunityIcons name={item.icon} size={22} color={theme.colors.primary} />
+              </View>
+
+              <View style={styles.rowTextCol}>
+                <Text style={styles.rowLabel}>{item.title}</Text>
+                <Text style={styles.rowSub}>{item.sub}</Text>
+              </View>
+
+              {isSwitchRow ? (
+                <Switch
+                  value={item.switchValue}
+                  onValueChange={item.onToggle}
+                  color={theme.colors.primary}
+                />
+              ) : item.badgeText ? (
+                <View style={[styles.valuePill, { backgroundColor: theme.colors.primaryContainer }]}>
+                  <Text style={[styles.valuePillText, { color: theme.colors.primary }]}>
+                    {item.badgeText}
+                  </Text>
+                </View>
+              ) : !item.hideArrow && item.onPress ? (
+                <MaterialCommunityIcons name="chevron-right" size={20} color="#b5b5be" />
+              ) : null}
+            </TouchableOpacity>
+
+            {index < items.length - 1 && (
+              <Divider style={[styles.rowDivider, { backgroundColor: theme.colors.surfaceVariant }]} />
+            )}
+          </React.Fragment>
+        );
+      })}
+    </Surface>
+  );
+};
 
 export const ProfileScreen = ({ navigation }: any) => {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { logout, currentUserPhone } = useAuth();
-  const { t, language } = useLanguage();
+  const { t, language, setLanguage } = useLanguage();
+  const { sentInterests, favorites } = useInterests();
+  const isMr = language === 'mr';
+
+  const [languageModalVisible, setLanguageModalVisible] = useState(false);
+  const [showPhoneToMatches, setShowPhoneToMatches] = useState(true);
+  const [hideProfile, setHideProfile] = useState(false);
+  const [alertsEnabled, setAlertsEnabled] = useState(true);
 
   const handleLogout = () => {
     Alert.alert(
@@ -27,400 +129,554 @@ export const ProfileScreen = ({ navigation }: any) => {
     );
   };
 
-  const menuItems = language === 'mr' ? [
-    { icon: 'translate', title: 'भाषा बदला (Change Language)', sub: 'मराठी किंवा English निवडा', action: 'language' },
-    { icon: 'account-edit-outline', title: 'माहिती संपादित करा', sub: 'नाव, वय, शिक्षण व नोकरी' },
-    { icon: 'heart-multiple-outline', title: 'अपेक्षित जोडीदार', sub: 'वय, जात, शिक्षण, उत्पन्न मर्यादा' },
-    { icon: 'camera-outline', title: 'फोटो व्यवस्थापन', sub: 'नवीन फोटो जोडा किंवा बदला' },
-    { icon: 'file-document-outline', title: 'कुंडली व पत्रिका', sub: 'रास, नक्षत्र, मंगळ, जन्म वेळ' },
-    { icon: 'shield-check-outline', title: 'गोपनीयता आणि सुरक्षा', sub: 'फोन नंबर व फोटो दृश्यमानता' },
-    { icon: 'help-circle-outline', title: 'मदत व ग्राहक सेवा', sub: 'काही अडचण असल्यास संपर्क साधा' },
-  ] : [
-    { icon: 'translate', title: 'Change Language (भाषा बदला)', sub: 'Select Marathi or English', action: 'language' },
-    { icon: 'account-edit-outline', title: 'Edit Profile', sub: 'Name, age, education & profession' },
-    { icon: 'heart-multiple-outline', title: 'Partner Preferences', sub: 'Age, caste, education, income expectations' },
-    { icon: 'camera-outline', title: 'Manage Photos', sub: 'Add or change photos' },
-    { icon: 'file-document-outline', title: 'Horoscope & Kundali', sub: 'Rashi, nakshatra, manglik details' },
-    { icon: 'shield-check-outline', title: 'Privacy & Security', sub: 'Contact & photo visibility settings' },
-    { icon: 'help-circle-outline', title: 'Help & Support', sub: 'Contact customer care' },
+  const showInfoAlert = (title: string, msg: string) => {
+    Alert.alert(title, msg);
+  };
+
+  const stats = [
+    { value: '48', label: t('profileViews') },
+    { value: String(sentInterests.size || 12), label: t('interestsSentStat') },
+    { value: String(favorites.size || 5), label: t('matchesStat') },
+  ];
+
+  const profileSettings: SettingRowItem[] = [
+    {
+      key: 'edit',
+      icon: 'account-edit-outline',
+      title: isMr ? 'प्रोफाइल माहिती' : 'Edit Profile',
+      sub: isMr ? 'वय २६ • B.E. Computer • पुणे' : 'Age 26 • B.E. Computer • Pune',
+      onPress: () =>
+        showInfoAlert(
+          isMr ? 'प्रोफाइल माहिती' : 'Edit Profile',
+          isMr ? 'तुमची मूलभूत माहिती व नोकरी तपशील येथे संपादित करता येईल.' : 'Update your basic info, education, and profession.'
+        ),
+    },
+    {
+      key: 'partner',
+      icon: 'heart-multiple-outline',
+      title: isMr ? 'अपेक्षित जोडीदार' : 'Partner Preferences',
+      sub: isMr ? 'वय २२-२७ • पुणे / मुंबई • पदवीधर' : 'Age 22-27 • Pune / Mumbai • Graduate',
+      onPress: () =>
+        showInfoAlert(
+          isMr ? 'अपेक्षित जोडीदार' : 'Partner Preferences',
+          isMr ? 'तुमच्या जोडीदाराविषयीच्या अपेक्षा सेट करा.' : 'Manage preferred age, city, education, and caste.'
+        ),
+    },
+    {
+      key: 'horoscope',
+      icon: 'star-four-points-outline',
+      title: isMr ? 'कुंडली व पत्रिका' : 'Horoscope & Kundali',
+      sub: isMr ? 'कर्क रास • मंगळ नाही' : 'Kark Rashi • Non-Manglik',
+      onPress: () =>
+        showInfoAlert(
+          isMr ? 'कुंडली व पत्रिका' : 'Horoscope & Kundali',
+          isMr ? 'रास, नक्षत्र आणि जन्मवेळ माहिती अपडेट करा.' : 'Update Rashi, Nakshatra, and birth time.'
+        ),
+    },
+    {
+      key: 'photos',
+      icon: 'camera-outline',
+      title: isMr ? 'फोटो व्यवस्थापन' : 'Manage Photos',
+      sub: isMr ? '१ प्रोफाइल फोटो अपलोड केला आहे' : '1 profile photo uploaded',
+      onPress: () =>
+        showInfoAlert(
+          isMr ? 'फोटो व्यवस्थापन' : 'Manage Photos',
+          isMr ? 'तुमचे गॅलरी फोटो जोडा किंवा बदला.' : 'Add or update your gallery photos.'
+        ),
+    },
+  ];
+
+  const appPrivacySettings: SettingRowItem[] = [
+    {
+      key: 'language',
+      icon: 'translate',
+      title: isMr ? 'ॲप भाषा' : 'App Language',
+      sub: isMr ? 'मराठी किंवा English निवडा' : 'Choose Marathi or English',
+      badgeText: isMr ? 'मराठी' : 'English',
+      onPress: () => setLanguageModalVisible(true),
+    },
+    {
+      key: 'plan',
+      icon: 'crown-outline',
+      title: isMr ? 'सदस्यत्व प्लॅन' : 'Membership Plan',
+      sub: isMr ? 'सध्याचा प्लॅन: मूलभूत (मोफत)' : 'Current plan: Basic (Free)',
+      badgeText: isMr ? 'अपग्रेड' : 'Upgrade',
+      onPress: () => navigation.navigate('Plan'),
+    },
+    {
+      key: 'phoneVisibility',
+      icon: 'phone-lock-outline',
+      title: isMr ? 'मॅचेसना नंबर दाखवा' : 'Show Phone to Matches',
+      sub: isMr
+        ? (showPhoneToMatches ? 'स्वीकारलेल्या मॅचेसना संपर्क दिसेल' : 'संपर्क नंबर लपवला आहे')
+        : (showPhoneToMatches ? 'Visible to accepted matches' : 'Phone number hidden'),
+      switchValue: showPhoneToMatches,
+      onToggle: setShowPhoneToMatches,
+    },
+    {
+      key: 'hideProfile',
+      icon: 'eye-off-outline',
+      title: isMr ? 'प्रोफाइल तात्पुरते लपवा' : 'Hide Profile Temporarily',
+      sub: isMr
+        ? (hideProfile ? 'प्रोफाइल शोधात दिसत नाही' : 'प्रोफाइल सर्वांना सक्रिय दिसत आहे')
+        : (hideProfile ? 'Paused from search & matches' : 'Active and visible to matches'),
+      switchValue: hideProfile,
+      onToggle: setHideProfile,
+    },
+    {
+      key: 'alerts',
+      icon: 'bell-outline',
+      title: isMr ? 'सूचना आणि अलर्ट्स' : 'Match & Chat Alerts',
+      sub: isMr ? 'नवीन पसंती व मेसेज सूचना मिळवा' : 'Receive interest and message alerts',
+      switchValue: alertsEnabled,
+      onToggle: setAlertsEnabled,
+    },
+  ];
+
+  const supportSettings: SettingRowItem[] = [
+    {
+      key: 'blocked',
+      icon: 'account-cancel-outline',
+      title: isMr ? 'ब्लॉक केलेले प्रोफाइल्स' : 'Blocked Profiles',
+      sub: isMr ? '० ब्लॉक केलेले प्रोफाइल्स' : '0 profiles blocked',
+      onPress: () =>
+        showInfoAlert(
+          isMr ? 'ब्लॉक केलेले प्रोफाइल्स' : 'Blocked Profiles',
+          isMr ? 'सध्या कोणतीही प्रोफाइल ब्लॉक केलेली नाही.' : 'You have not blocked any profiles.'
+        ),
+    },
+    {
+      key: 'support',
+      icon: 'help-circle-outline',
+      title: isMr ? 'मदत व ग्राहक सेवा' : 'Help & Support',
+      sub: 'support@marathijodidar.in • 10 AM - 7 PM',
+      onPress: () =>
+        showInfoAlert(
+          isMr ? 'मदत व ग्राहक सेवा' : 'Help & Support',
+          isMr
+            ? 'ईमेल: support@marathijodidar.in\nवेळ: सकाळी १० ते संध्याकाळी ७'
+            : 'Email: support@marathijodidar.in\nHours: 10 AM – 7 PM'
+        ),
+    },
+    {
+      key: 'legal',
+      icon: 'file-document-outline',
+      title: isMr ? 'गोपनीयता धोरण व अटी' : 'Privacy Policy & Terms',
+      sub: isMr ? 'डेटा सुरक्षा आणि वापर अटी पहा' : 'View privacy & usage terms',
+      onPress: () =>
+        showInfoAlert(
+          isMr ? 'गोपनीयता आणि सुरक्षितता' : 'Privacy & Terms',
+          isMr
+            ? 'तुमचा डेटा पूर्णपणे सुरक्षित व एनक्रिप्टेड आहे.'
+            : 'Your personal data and phone number are protected.'
+        ),
+    },
+    {
+      key: 'version',
+      icon: 'information-outline',
+      title: isMr ? 'ॲप आवृत्ती' : 'App Version',
+      sub: 'Marathi Jodidar v1.0.0',
+      hideArrow: true,
+    },
   ];
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
-        {/* Profile Header Card */}
-        <View style={styles.profileCard}>
-          <LinearGradient
-            colors={[primaryColor, '#b83278']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.profileBanner}
-          >
-            <View>
-              <Text style={styles.profileBannerEyebrow}>{language === 'mr' ? 'माझे खाते' : 'MY ACCOUNT'}</Text>
-              <Text style={styles.profileBannerTitle}>{language === 'mr' ? 'माझे प्रोफाइल' : 'My Profile'}</Text>
-            </View>
-            <View style={styles.bannerAction}>
-              <MaterialCommunityIcons name="pencil-outline" size={19} color={primaryColor} />
-            </View>
-          </LinearGradient>
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <StatusBar style="light" />
 
-          <View style={styles.avatarContainer}>
+      {/* Consistent Burgundy App Bar */}
+      <Appbar.Header style={[styles.appbar, { backgroundColor: theme.colors.primary }]}>
+        <Appbar.Content
+          title={isMr ? 'माझे खाते' : 'Account'}
+          titleStyle={[styles.appbarTitle, { color: theme.colors.onPrimary }]}
+        />
+        <Appbar.Action
+          icon="bell-outline"
+          color={theme.colors.onPrimary}
+          accessibilityLabel={t('notificationsTitle')}
+          onPress={() => navigation.navigate('Notifications')}
+        />
+      </Appbar.Header>
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: 92 + insets.bottom },
+        ]}
+      >
+        {/* Simple Informative Identity & Stats Card */}
+        <Surface
+          style={[
+            styles.identityCard,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.outlineVariant,
+            },
+          ]}
+          elevation={1}
+        >
+          <View style={styles.identityTopRow}>
             <Image
               source={{ uri: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&q=80' }}
               style={styles.avatar}
             />
-            <View style={styles.verifiedBadge}>
-              <MaterialCommunityIcons name="check" size={14} color="#ffffff" />
+
+            <View style={styles.identityInfo}>
+              <View style={styles.nameRow}>
+                <Text style={[styles.userName, { color: theme.colors.primary }]} numberOfLines={1}>
+                  {isMr ? 'अनिकेत नवले' : 'Aniket Navale'}
+                </Text>
+                <MaterialCommunityIcons name="check-decagram" size={18} color={theme.colors.tertiary} />
+              </View>
+
+              <Text style={styles.userSub} numberOfLines={1}>
+                {isMr ? 'ID: MJ98213' : 'ID: MJ98213'}
+                {currentUserPhone ? ` • +91 ${currentUserPhone}` : ''}
+              </Text>
+
+              <Text style={styles.userMeta} numberOfLines={1}>
+                {isMr ? 'Software Engineer • पुणे' : 'Software Engineer • Pune'}
+              </Text>
             </View>
           </View>
 
-          <View style={styles.profileStatusPill}>
-            <View style={styles.onlineDot} />
-            <Text style={styles.profileStatusText}>{language === 'mr' ? 'प्रोफाइल सक्रिय आहे' : 'Profile is active'}</Text>
+          {/* Compact Profile Completion Strip */}
+          <View style={styles.completionStrip}>
+            <View style={styles.completionLabelRow}>
+              <Text style={styles.completionLabel}>
+                {isMr ? 'प्रोफाइल पूर्णता' : 'Profile Completion'}
+              </Text>
+              <Text style={[styles.completionPercent, { color: theme.colors.primary }]}>80%</Text>
+            </View>
+            <View style={[styles.progressTrack, { backgroundColor: theme.colors.surfaceVariant }]}>
+              <View style={[styles.progressFill, { backgroundColor: theme.colors.primary }]} />
+            </View>
           </View>
 
-          <Text style={styles.userName}>अनिकेत नवले</Text>
-          <Text style={styles.userProfileId}>प्रोफाइल आयडी: MJ-98213</Text>
-          <Text style={styles.userSub}>B.E. Computer • Software Engineer • पुणे</Text>
-
-          {/* Quick Stats Row */}
-          <View style={styles.statsContainer}>
-            <View style={styles.statBox}>
-              <Text style={styles.statNumber}>48</Text>
-              <Text style={styles.statLabel}>{t('profileViews')}</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statBox}>
-              <Text style={styles.statNumber}>12</Text>
-              <Text style={styles.statLabel}>{t('interestsSentStat')}</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statBox}>
-              <Text style={styles.statNumber}>5</Text>
-              <Text style={styles.statLabel}>{t('matchesStat')}</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Profile completion prompt */}
-        <View style={styles.completionCard}>
-          <View style={styles.completionTopRow}>
-            <View style={styles.completionIcon}>
-              <MaterialCommunityIcons name="shield-check-outline" size={22} color={primaryColor} />
-            </View>
-            <View style={styles.completionCopy}>
-              <Text style={styles.completionTitle}>{language === 'mr' ? 'प्रोफाइल पूर्ण करा' : 'Complete your profile'}</Text>
-              <Text style={styles.completionSubtitle}>{language === 'mr' ? 'अधिक चांगल्या जुळण्या मिळवा' : 'Get better matches and more responses'}</Text>
-            </View>
-            <Text style={styles.completionPercent}>80%</Text>
-          </View>
-          <View style={styles.progressTrack}>
-            <View style={styles.progressFill} />
-          </View>
-          <View style={styles.completionLink}>
-            <Text style={styles.completionLinkText}>{language === 'mr' ? 'उर्वरित माहिती भरा' : 'Finish remaining details'}</Text>
-            <MaterialCommunityIcons name="arrow-right" size={17} color={primaryColor} />
-          </View>
-        </View>
-
-        {/* Menu Options List */}
-        <View style={styles.menuSection}>
-          {menuItems.map((item, index) => (
-            <React.Fragment key={index}>
-              <TouchableOpacity 
-                style={styles.menuItem} 
-                activeOpacity={0.7}
-                onPress={() => {
-                  if (item.action === 'language') {
-                    navigation.navigate('LanguageSelection');
-                  }
-                }}
-              >
-                <View style={styles.menuIconContainer}>
-                  <MaterialCommunityIcons name={item.icon as any} size={22} color={primaryColor} />
+          {/* Stats Strip */}
+          <View style={[styles.statsContainer, { borderTopColor: theme.colors.surfaceVariant }]}>
+            {stats.map((stat, idx) => (
+              <React.Fragment key={stat.label}>
+                <View style={styles.statBox}>
+                  <Text style={[styles.statNumber, { color: theme.colors.primary }]}>{stat.value}</Text>
+                  <Text style={styles.statLabel}>{stat.label}</Text>
                 </View>
-                <View style={styles.menuTextContainer}>
-                  <Text style={styles.menuTitle}>{item.title}</Text>
-                  <Text style={styles.menuSub}>{item.sub}</Text>
-                </View>
-                <MaterialCommunityIcons name="chevron-right" size={20} color="#ccc" />
-              </TouchableOpacity>
-              {index < menuItems.length - 1 && <Divider style={styles.menuDivider} />}
-            </React.Fragment>
-          ))}
-        </View>
+                {idx < stats.length - 1 && (
+                  <View style={[styles.statDivider, { backgroundColor: theme.colors.surfaceVariant }]} />
+                )}
+              </React.Fragment>
+            ))}
+          </View>
+        </Surface>
 
-        {/* Logout Button */}
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.8}>
+        {/* Settings Sections */}
+        <SettingsSectionCard
+          title={isMr ? 'प्रोफाइल व पसंती' : 'Profile & Preferences'}
+          items={profileSettings}
+        />
+
+        <SettingsSectionCard
+          title={isMr ? 'ॲप आणि गोपनीयता सेटिंग्ज' : 'App & Privacy Settings'}
+          items={appPrivacySettings}
+        />
+
+        <SettingsSectionCard
+          title={isMr ? 'मदत व इतर' : 'Support & About'}
+          items={supportSettings}
+        />
+
+        {/* Logout Card */}
+        <TouchableOpacity
+          style={[styles.logoutButton, { backgroundColor: theme.colors.surface }]}
+          onPress={handleLogout}
+          activeOpacity={0.8}
+        >
           <MaterialCommunityIcons name="logout" size={20} color="#d32f2f" />
           <Text style={styles.logoutText}>{t('logout')}</Text>
         </TouchableOpacity>
       </ScrollView>
-    </SafeAreaView>
+
+      {/* Language Picker Modal */}
+      <Modal
+        visible={languageModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setLanguageModalVisible(false)}
+      >
+        <Pressable style={styles.langModalBackdrop} onPress={() => setLanguageModalVisible(false)}>
+          <Pressable
+            style={[styles.langModalCard, { backgroundColor: theme.colors.surface }]}
+            onPress={() => undefined}
+          >
+            <Text style={[styles.langModalTitle, { color: theme.colors.onSurface }]}>
+              {t('appBarLanguage')}
+            </Text>
+
+            {(['mr', 'en'] as const).map((code) => {
+              const isSelected = language === code;
+              const label = code === 'mr' ? 'मराठी' : 'English';
+              return (
+                <TouchableOpacity
+                  key={code}
+                  activeOpacity={0.8}
+                  style={[
+                    styles.langOptionRow,
+                    {
+                      borderColor: isSelected ? theme.colors.primary : theme.colors.outlineVariant,
+                      backgroundColor: isSelected ? theme.colors.primaryContainer : theme.colors.surface,
+                    },
+                  ]}
+                  onPress={() => {
+                    setLanguage(code);
+                    setLanguageModalVisible(false);
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.langOptionText,
+                      { color: isSelected ? theme.colors.primary : theme.colors.onSurface },
+                    ]}
+                  >
+                    {label}
+                  </Text>
+                  <MaterialCommunityIcons
+                    name={isSelected ? 'check-circle' : 'radiobox-blank'}
+                    size={22}
+                    color={isSelected ? theme.colors.primary : '#b0b0b8'}
+                  />
+                </TouchableOpacity>
+              );
+            })}
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
   },
-  profileCard: {
-    backgroundColor: '#ffffff',
-    alignItems: 'center',
-    paddingVertical: 24,
-    paddingHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+  appbar: {
+    elevation: 0,
   },
-  profileBanner: {
-    width: '100%',
-    minHeight: 104,
-    marginTop: -24,
-    paddingHorizontal: 20,
-    paddingTop: 20,
+  appbarTitle: {
+    fontSize: 21,
+    fontWeight: '600',
+  },
+  scrollContent: {
+    padding: 14,
+    gap: 12,
+  },
+
+  // Top Identity & Summary Card
+  identityCard: {
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 16,
+    shadowColor: '#000000',
+    shadowOpacity: 0.06,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 1 },
+  },
+  identityTopRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-  },
-  profileBannerEyebrow: {
-    color: 'rgba(255,255,255,0.72)',
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-  },
-  profileBannerTitle: {
-    color: '#ffffff',
-    fontSize: 23,
-    fontWeight: '800',
-    marginTop: 5,
-  },
-  bannerAction: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#ffffff',
     alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarContainer: {
-    position: 'relative',
-    marginTop: -42,
-    marginBottom: 10,
+    gap: 14,
   },
   avatar: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    borderWidth: 3,
-    borderColor: primaryColor,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: '#e9e9ee',
   },
-  verifiedBadge: {
-    position: 'absolute',
-    bottom: 0,
-    right: 2,
-    backgroundColor: '#2e7d32',
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    justifyContent: 'center',
+  identityInfo: {
+    flex: 1,
+    minWidth: 0,
+  },
+  nameRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#ffffff',
+    gap: 6,
   },
   userName: {
     fontSize: 20,
-    fontWeight: 'bold',
-    color: '#222222',
-  },
-  userProfileId: {
-    fontSize: 12,
-    color: '#888888',
-    marginTop: 2,
+    fontWeight: '600',
+    flexShrink: 1,
   },
   userSub: {
-    fontSize: 13,
-    color: '#555555',
-    marginTop: 4,
-  },
-  profileStatusPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#edf8ef',
-    borderRadius: 14,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    marginBottom: 6,
-  },
-  onlineDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: '#2e7d32',
-    marginRight: 6,
-  },
-  profileStatusText: {
-    color: '#2e7d32',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    width: '100%',
-    marginTop: 20,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: '#f4f4f4',
-  },
-  statBox: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  statNumber: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: primaryColor,
-  },
-  statLabel: {
-    fontSize: 11,
-    color: '#777777',
+    fontSize: 13.5,
+    color: '#888890',
     marginTop: 2,
   },
-  statDivider: {
-    width: 1,
-    height: 26,
-    backgroundColor: '#eeeeee',
-  },
-  completionCard: {
-    backgroundColor: '#ffffff',
-    marginHorizontal: 16,
-    marginTop: 16,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#f0d8e5',
-    shadowColor: '#42152f',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 7,
-    elevation: 2,
-  },
-  completionTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  completionIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    backgroundColor: '#fdf2f7',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 11,
-  },
-  completionCopy: {
-    flex: 1,
-  },
-  completionTitle: {
-    color: '#222222',
+  userMeta: {
     fontSize: 14,
-    fontWeight: '800',
-  },
-  completionSubtitle: {
-    color: '#777777',
-    fontSize: 11,
+    color: '#55555e',
     marginTop: 3,
   },
+  completionStrip: {
+    marginTop: 14,
+  },
+  completionLabelRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  completionLabel: {
+    fontSize: 13.5,
+    color: '#666670',
+  },
   completionPercent: {
-    color: primaryColor,
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: 13.5,
+    fontWeight: '700',
   },
   progressTrack: {
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: '#f3e4eb',
-    marginTop: 14,
+    height: 6,
+    borderRadius: 3,
     overflow: 'hidden',
   },
   progressFill: {
     width: '80%',
     height: '100%',
-    borderRadius: 4,
-    backgroundColor: primaryColor,
+    borderRadius: 3,
   },
-  completionLink: {
+  statsContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 12,
-  },
-  completionLinkText: {
-    color: primaryColor,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  menuSection: {
-    backgroundColor: '#ffffff',
-    marginTop: 16,
-    paddingHorizontal: 16,
+    marginTop: 14,
+    paddingTop: 12,
     borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: '#f0f0f0',
   },
-  menuItem: {
+  statBox: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  statNumber: {
+    fontSize: 19,
+    fontWeight: '700',
+  },
+  statLabel: {
+    fontSize: 12.5,
+    color: '#888890',
+    marginTop: 2,
+    textAlign: 'center',
+  },
+  statDivider: {
+    width: 1,
+    height: 26,
+  },
+
+  // Settings Cards
+  sectionCard: {
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 6,
+    shadowColor: '#000000',
+    shadowOpacity: 0.06,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 1 },
+  },
+  sectionHeaderText: {
+    fontSize: 16,
+    fontWeight: '500',
+    letterSpacing: 0.15,
+    marginBottom: 6,
+  },
+  settingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
+    paddingVertical: 12,
   },
-  menuIconContainer: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#fdf2f7',
-    justifyContent: 'center',
+  rowIconBox: {
+    width: 36,
     alignItems: 'center',
-    marginRight: 14,
+    justifyContent: 'center',
+    marginRight: 12,
   },
-  menuTextContainer: {
+  rowTextCol: {
     flex: 1,
+    paddingRight: 8,
   },
-  menuTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#222222',
+  rowLabel: {
+    fontSize: 16.5,
+    fontWeight: '400',
+    color: '#1f1f24',
   },
-  menuSub: {
-    fontSize: 11,
-    color: '#888888',
+  rowSub: {
+    fontSize: 13.5,
+    color: '#888890',
     marginTop: 2,
   },
-  menuDivider: {
-    backgroundColor: '#f5f5f5',
+  valuePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
   },
+  valuePillText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  rowDivider: {
+    marginLeft: 48,
+    height: 0.8,
+  },
+
+  // Logout Button
   logoutButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff',
-    marginTop: 20,
-    marginHorizontal: 16,
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#ffcdd2',
+    borderColor: '#f1c6cb',
     gap: 8,
   },
   logoutText: {
     color: '#d32f2f',
-    fontSize: 15,
-    fontWeight: 'bold',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+
+  // Language Picker Modal
+  langModalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+  },
+  langModalCard: {
+    width: '100%',
+    maxWidth: 340,
+    borderRadius: 16,
+    padding: 18,
+    gap: 10,
+    elevation: 6,
+  },
+  langModalTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  langOptionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1.5,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+  },
+  langOptionText: {
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
 
 export default ProfileScreen;
-
