@@ -324,53 +324,6 @@ export const HomeScreen = ({ navigation }: any) => {
   const renderListHeader = () => {
     return (
       <View style={styles.feedHeaderContainer}>
-        <LinearGradient
-          colors={['#ffffff', '#fff5f9']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.membershipCard}
-        >
-          <TouchableOpacity
-            style={styles.membershipProfile}
-            activeOpacity={0.8}
-            onPress={() => navigation.navigate('Profile')}
-            accessibilityLabel={isMr ? 'तुमचे प्रोफाइल उघडा' : 'Open your profile'}
-          >
-            <Image
-              source={{ uri: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&q=80' }}
-              style={styles.membershipAvatar}
-            />
-            <View style={styles.membershipIdentity}>
-              <Text style={styles.membershipGreeting}>{isMr ? 'नमस्कार, अनिकेत 👋' : 'Hello, Aniket! 👋'}</Text>
-              <View style={styles.membershipPlanRow}>
-                <MaterialCommunityIcons name="crown-outline" size={13} color="#8a4b08" />
-                <Text style={styles.membershipStatus}>{isMr ? 'फ्री प्लॅन' : 'Free Plan'}</Text>
-              </View>
-              <View style={styles.membershipProgressTrack}>
-                <View style={styles.membershipProgressFill} />
-              </View>
-              <Text style={styles.membershipCompletion}>{isMr ? 'प्रोफाइल ८०% पूर्ण' : 'Profile 80% complete'}</Text>
-            </View>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.membershipUpgrade}
-            activeOpacity={0.85}
-            onPress={() => navigation.navigate('Plan')}
-            accessibilityLabel={isMr ? 'प्लॅन पहा' : 'View plans'}
-          >
-            <MaterialCommunityIcons name="crown" size={21} color={theme.colors.primary} />
-            <Text style={[styles.membershipUpgradeTitle, { color: theme.colors.primary }]}>
-              {isMr ? 'प्रीमियम घ्या' : 'Upgrade to Premium'}
-            </Text>
-            <Text style={styles.membershipBenefits} numberOfLines={2}>
-              {isMr ? 'अधिक जुळण्या आणि मेसेज' : 'More matches, messages & contact details'}
-            </Text>
-            <View style={styles.membershipPlansButton}>
-              <Text style={styles.membershipPlansButtonText}>{isMr ? 'प्लॅन पहा →' : 'View Plans →'}</Text>
-            </View>
-          </TouchableOpacity>
-        </LinearGradient>
-
         {offerSecondsLeft > 0 && (
           <TouchableOpacity
             activeOpacity={0.9}
@@ -628,40 +581,47 @@ const styles = StyleSheet.create({
   },
 
   membershipCard: {
-    borderRadius: 16,
-    padding: 14,
+    borderRadius: 20,
+    padding: 12,
     marginBottom: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
+    position: 'relative',
+    flexDirection: 'column',
+    alignItems: 'stretch',
     borderWidth: 1,
-    borderColor: '#f2d9e4',
+    borderColor: '#efd4e1',
     elevation: 2,
     shadowColor: '#000000',
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
   },
   membershipProfile: {
-    flex: 1,
+    flex: 0,
     flexDirection: 'row',
     alignItems: 'center',
   },
   membershipAvatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 14,
+    width: 60,
+    height: 60,
+    borderRadius: 18,
     backgroundColor: '#eeeeee',
-    borderWidth: 2,
-    borderColor: '#f6dce7',
+    borderWidth: 3,
+    borderColor: '#ffffff',
   },
   membershipIdentity: {
     flex: 1,
-    marginLeft: 10,
+    marginLeft: 11,
+    paddingRight: 4,
   },
   membershipGreeting: {
     color: '#171717',
-    fontSize: 16.5,
+    fontSize: 16,
     fontWeight: '800',
+  },
+  membershipTagline: {
+    color: '#72727b',
+    fontSize: 11.5,
+    marginTop: 4,
   },
   membershipStatus: {
     color: '#6d3b05',
@@ -672,14 +632,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
+    display: 'none',
   },
   membershipProgressTrack: {
     width: '92%',
-    height: 4,
-    borderRadius: 2,
+    height: 5,
+    borderRadius: 3,
     backgroundColor: '#e4e7ed',
-    marginTop: 6,
+    marginTop: 7,
     overflow: 'hidden',
+    display: 'none',
   },
   membershipProgressFill: {
     width: '80%',
@@ -689,38 +651,50 @@ const styles = StyleSheet.create({
   },
   membershipCompletion: {
     color: '#5f6672',
-    fontSize: 11,
-    marginTop: 3,
+    fontSize: 10.5,
+    marginTop: 4,
+    display: 'none',
   },
   membershipUpgrade: {
     backgroundColor: '#fff0c9',
-    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#f0d48b',
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 9,
-    marginLeft: 8,
-    width: 122,
+    flexDirection: 'row',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginLeft: 0,
+    width: '100%',
+    position: 'relative',
+    marginTop: 7,
   },
   membershipUpgradeTitle: {
-    fontSize: 13.5,
+    fontSize: 11.5,
     fontWeight: '800',
     textAlign: 'center',
-    marginTop: 2,
+    marginTop: 0,
+    marginHorizontal: 6,
+    maxWidth: undefined,
+    flex: 0,
+    lineHeight: 14,
   },
   membershipBenefits: {
     color: '#5f6672',
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 10,
+    lineHeight: 13,
     textAlign: 'center',
     marginTop: 2,
+    display: 'none',
   },
   membershipPlansButton: {
     backgroundColor: primaryColor,
-    borderRadius: 14,
+    borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 6,
     marginTop: 6,
+    display: 'none',
   },
   membershipPlansButtonText: {
     color: '#ffffff',
